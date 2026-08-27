@@ -1,10 +1,10 @@
-import { useGlobalTransformStore, Workspace } from "@alan404/react-workspace";
+import { useGlobalTransformStore, Workspace } from "@deniz-blue/react-workspace";
 import { Affix, Anchor, Code, Container, Text, Title } from "@mantine/core";
 import { createFileRoute, Outlet, type ErrorComponentProps } from "@tanstack/react-router"
 import { Fragment } from "react/jsx-runtime";
 import { useRenderer } from "../../lib/rendering/useRenderer";
 import { useHotkeys } from "@mantine/hooks";
-import { vec2 } from "@alan404/vec2";
+import { vec2 } from "@deniz-blue/vec2";
 import { WorkspaceInfo } from "../../components/WorkspaceInfo";
 
 export const Route = createFileRoute("/_layout")({

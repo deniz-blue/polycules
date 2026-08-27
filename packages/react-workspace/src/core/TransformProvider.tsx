@@ -1,7 +1,7 @@
 import { forwardRef, PropsWithChildren } from "react";
 import { useUncontrolled } from "@mantine/hooks";
 import { Transform } from "./TransformContext.js";
-import { Vec2 } from "@alan404/vec2";
+import { Vec2 } from "@deniz-blue/vec2";
 
 export interface TransformProviderOptions {
     initialPosition?: Vec2;

@@ -21,12 +21,6 @@ importers:
       '@alan404/react-localization':
         specifier: ^0.1.3
         version: 0.1.3(react@19.2.5)
-      '@alan404/react-workspace':
-        specifier: workspace:^
-        version: link:../../packages/react-workspace
-      '@alan404/vec2':
-        specifier: workspace:^
-        version: link:../../packages/vec2
       '@atcute/atproto':
         specifier: ^3.1.11
         version: 3.1.11
@@ -60,6 +54,12 @@ importers:
       '@atcute/tid':
         specifier: ^1.1.2
         version: 1.1.2
+      '@deniz-blue/react-workspace':
+        specifier: workspace:^
+        version: link:../../packages/react-workspace
+      '@deniz-blue/vec2':
+        specifier: workspace:^
+        version: link:../../packages/vec2
       '@deniz-blue/vite-plugins':
         specifier: ^1.0.3
         version: 1.0.3(vite@8.0.2(@emnapi/core@1.8.1)(@emnapi/runtime@1.8.1)(@types/node@25.6.0)(esbuild@0.27.3)(jiti@2.6.1)(less@3.13.1)(sass@1.80.6)(tsx@4.21.0)(yaml@2.8.2))
@@ -145,7 +145,7 @@ importers:
 
   packages/react-workspace:
     dependencies:
-      '@alan404/vec2':
+      '@deniz-blue/vec2':
         specifier: workspace:*
         version: link:../vec2
       '@mantine/hooks':

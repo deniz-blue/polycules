@@ -1,4 +1,4 @@
-import { vec2, Vec2 } from "@alan404/vec2";
+import { vec2, Vec2 } from "@deniz-blue/vec2";
 import { createContext } from "react";
 
 export interface ISize {

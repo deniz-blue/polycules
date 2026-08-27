@@ -1,5 +1,5 @@
 {
-  "name": "@alan404/vec2",
+  "name": "@deniz-blue/vec2",
   "version": "0.0.5",
   "description": "`{ x, y }` type and utilities for working with them",
   "repository": "https://github.com/deniz-blue/polycules/tree/main/packages/vec2",
@@ -20,7 +20,7 @@
     "test": "vitest"
   },
   "keywords": [],
-  "author": "alan404",
+  "author": "deniz.blue",
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "typescript": "^5.6.3",

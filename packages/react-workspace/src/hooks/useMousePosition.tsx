@@ -1,5 +1,5 @@
 import { useMouse } from "@mantine/hooks";
-import { Vec2 } from "@alan404/vec2";
+import { Vec2 } from "@deniz-blue/vec2";
 import { useGlobalTransformStore } from "../core/globalTransformStore.js";
 
 /**

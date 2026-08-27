@@ -1,5 +1,5 @@
 import { useCallback, useRef } from "react";
-import type { Vec2 } from "@alan404/vec2";
+import type { Vec2 } from "@deniz-blue/vec2";
 import { useRendering } from "../../lib/rendering/useRenderingStore";
 import { useGraphTheme } from "./useGraphTheme";
 

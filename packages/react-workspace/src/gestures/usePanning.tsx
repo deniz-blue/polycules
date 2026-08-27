@@ -2,7 +2,7 @@ import React from "react";
 import { useGlobalTransformStore } from "../core/globalTransformStore.js";
 import { useRelativeDrag } from "./useRelativeDrag.js";
 import { useElementEvent } from "../hooks/useElementEvent.js";
-import { vec2, vec2mul } from "@alan404/vec2";
+import { vec2, vec2mul } from "@deniz-blue/vec2";
 
 export const usePanning = (
     ref: React.RefObject<Element | null>,

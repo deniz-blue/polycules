@@ -1,6 +1,6 @@
 // Force directed layout calculations
 
-import { type Vec2, vec2, vec2sub, vec2mul, vec2add, vec2average } from "@alan404/vec2";
+import { type Vec2, vec2, vec2sub, vec2mul, vec2add, vec2average } from "@deniz-blue/vec2";
 import { forceCenter, forceLink, forceManyBody, forceSimulation, type SimulationLinkDatum, type SimulationNodeDatum } from "d3-force";
 import type { Graph, NodeId } from "./store";
 

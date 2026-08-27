@@ -1,5 +1,5 @@
 {
-  "name": "@alan404/string-reader",
+  "name": "@deniz-blue/string-reader",
   "version": "0.0.5",
   "description": "",
   "repository": "https://github.com/deniz-blue/polycules/tree/main/packages/string-reader",
@@ -19,7 +19,7 @@
     "prepublish": "tsc"
   },
   "keywords": [],
-  "author": "alan404",
+  "author": "deniz.blue",
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "typescript": "^5.6.3"

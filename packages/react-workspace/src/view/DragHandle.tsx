@@ -1,4 +1,4 @@
-import { vec2add } from "@alan404/vec2";
+import { vec2add } from "@deniz-blue/vec2";
 import { useRelativeDrag } from "../gestures/index.js";
 import { useRef } from "react";
 import { mergeRefs } from "@mantine/hooks";

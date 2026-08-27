@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { vec2, Vec2, vec2abs, vec2add, vec2client, vec2distance, vec2div, vec2sub } from "@alan404/vec2";
+import { vec2, Vec2, vec2abs, vec2add, vec2client, vec2distance, vec2div, vec2sub } from "@deniz-blue/vec2";
 import { useGlobalTransformStore } from "../core/globalTransformStore.js";
 import { useElementEvent } from "../hooks/useElementEvent.js";
 

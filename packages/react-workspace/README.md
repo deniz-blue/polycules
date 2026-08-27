@@ -1,4 +1,4 @@
-# @alan404/react-workspace
+# @deniz-blue/react-workspace
 
 Infinitely pannable, accessible map-like workspace for React
 
@@ -7,10 +7,10 @@ Created for the alphamath project but used for other things too, like [deniz's p
 ## Installation
 
 ```
-pnpm add @alan404/react-workspace
+pnpm add @deniz-blue/react-workspace
 
 # recommended:
-pnpm add @alan404/vec2
+pnpm add @deniz-blue/vec2
 ```
 
 ## Features

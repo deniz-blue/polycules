@@ -1,4 +1,4 @@
-# @alan404/vec2
+# @deniz-blue/vec2
 
 A small `Vec2` type.
 

@@ -1,9 +1,9 @@
 import { Menu } from "@mantine/core";
 import { useCallback, useRef, useState } from "react";
 import { useGraphTheme } from "./useGraphTheme";
-import type { Vec2 } from "@alan404/vec2";
+import type { Vec2 } from "@deniz-blue/vec2";
 import { useRendering } from "../../lib/rendering/useRenderingStore";
-import { useRelativeDrag } from "@alan404/react-workspace/gestures";
+import { useRelativeDrag } from "@deniz-blue/react-workspace/gestures";
 import { useGraphUIStore } from "../../lib/useGraphUIStore";
 import { useCoordsStore } from "../../lib/rendering/useRenderer";
 

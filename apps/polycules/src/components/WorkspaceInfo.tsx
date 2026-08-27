@@ -1,4 +1,4 @@
-import { useGlobalTransformStore } from "@alan404/react-workspace";
+import { useGlobalTransformStore } from "@deniz-blue/react-workspace";
 import { Stack, Text } from "@mantine/core";
 import { useCallback, useRef } from "react";
 import { useFps } from "../lib/rendering/useRenderingStore";

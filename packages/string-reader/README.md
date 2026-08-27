@@ -1,4 +1,4 @@
-# @alan404/string-reader
+# @deniz-blue/string-reader
 
 A cursor over a string, for hand-written parsers.
 

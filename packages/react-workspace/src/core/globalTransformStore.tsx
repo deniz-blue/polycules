@@ -1,4 +1,4 @@
-import { vec2, Vec2, vec2add, vec2div, vec2mul, vec2round, vec2sub } from "@alan404/vec2";
+import { vec2, Vec2, vec2add, vec2div, vec2mul, vec2round, vec2sub } from "@deniz-blue/vec2";
 import { create } from 'zustand';
 import { devtools } from "zustand/middleware";
 
