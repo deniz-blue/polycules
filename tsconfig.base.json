@@ -1,33 +1,7 @@
 {
     "compilerOptions": {
-        "lib": ["ES2022", "DOM"],
-
-        "module": "ESNext",
-        "moduleResolution": "bundler",
-
-        /* Basic Options */
-        "incremental": true,
-        "declaration": true,
-        "allowJs": true,
-        "composite": true,
-        "emitDeclarationOnly": true,
-        /* Strict Type-Checking Options */
-        "noImplicitAny": true,
-        "strictNullChecks": true,
-        "strictFunctionTypes": true,
-        "strictBindCallApply": true,
-        "strictPropertyInitialization": false,
-        "noImplicitThis": true,
-        "alwaysStrict": true,
-        "resolveJsonModule": true,
-        /* Experimental Options */
-        "experimentalDecorators": true,
-        "emitDecoratorMetadata": false,
-        "allowImportingTsExtensions": true,
-        "jsx": "react-jsx",
-        "esModuleInterop": true,
         "paths": {
-            "@app/common": ["./app/common/src/index"]
-        },
+            
+        }
     }
 }

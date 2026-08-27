@@ -1,18 +1,15 @@
 {
-    "name": "app",
-    "version": "0.0.0-development",
-    "description": "",
-    "author": "",
-    "engines": {
-        "node": ">=18",
-        "pnpm": ">=7.5.1"
+    "private": true,
+    "scripts": {
+        "build": "turbo run build",
+        "dev": "turbo run dev",
+        "lint": "turbo run lint"
     },
     "devDependencies": {
-        "typescript": "^4.9.5"
+        "turbo": "latest"
     },
-    "workspaces": [
-        "app/frontend",
-        "app/backend",
-        "app/common"
-    ]
+    "packageManager": "pnpm@9.0.0",
+    "dependencies": {
+        "typescript": "^5.8.3"
+    }
 }

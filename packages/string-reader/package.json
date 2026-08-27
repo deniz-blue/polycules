@@ -1,0 +1,27 @@
+{
+  "name": "@alan404/string-reader",
+  "version": "0.0.5",
+  "description": "",
+  "repository": "https://github.com/deniz-blue/polycules/tree/main/packages/string-reader",
+  "type": "module",
+  "files": [
+    "/dist"
+  ],
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "main": "dist/src/index.js",
+    "types": "dist/src/index.d.ts"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepublish": "tsc"
+  },
+  "keywords": [],
+  "author": "alan404",
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "typescript": "^5.6.3"
+  }
+}

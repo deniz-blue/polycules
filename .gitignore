@@ -1,22 +1,5 @@
-pnpm-lock.yaml
-app/backend/db.json
-
-# Generated files
 node_modules
 dist
-.DS_Store
-
-# Typescript
-*.tsbuildinfo
-*.d.ts
-
-# Turborepo
+.react-router
+build
 .turbo
-
-# Jest
-coverage
-.coverage
-
-# Env files
-.env*
-!.env.example
