@@ -171,15 +171,6 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
 
-  packages/string-reader:
-    devDependencies:
-      '@repo/typescript-config':
-        specifier: workspace:*
-        version: link:../typescript-config
-      typescript:
-        specifier: ^5.6.3
-        version: 5.9.3
-
   packages/typescript-config: {}
 
   packages/vec2:
