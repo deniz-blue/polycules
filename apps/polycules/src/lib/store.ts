@@ -51,7 +51,8 @@ export const useGraphStore = create<Graph & StoreActions>()(
 		edges: [],
 
 		crawlDidConditional: async (did) => {
-			if (!get().nodes.includes(did)) await get().crawlDid(did);
+			if (queryClient.getQueryData(["at", did, "blue.deniz.poly.relationship", "*"])) return;
+			await get().crawlDid(did).catch(error => console.warn("crawlDid failed", did, error));
 		},
 
 		crawlDid: async (did) => {
