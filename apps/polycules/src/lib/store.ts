@@ -109,10 +109,11 @@ export const useGraphStore = create<Graph & StoreActions>()(
 					console.log("Added edge", edge);
 				};
 
-				console.log("INCLUDES CHECK", { to, includes: state.nodes.includes(to), arr: state.nodes });
-				if (!state.nodes.includes(to)) {
-					state.nodes.push(to);
-					console.log("Added node", to);
+				for (const end of [edge.from, edge.to]) {
+					if (!state.nodes.includes(end)) {
+						state.nodes.push(end);
+						console.log("Added node", end);
+					};
 				};
 			});
 		},
