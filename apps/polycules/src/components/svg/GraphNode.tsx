@@ -36,6 +36,9 @@ export const GraphNode = ({
 				if (!node) node = state.coords.nodes[nodeId as any] = { x: 0, y: 0 };
 				node.x += delta.x;
 				node.y += delta.y;
+				node.fx = node.x;
+				node.fy = node.y;
+				state.coords.alpha = Math.max(state.coords.alpha, 0.3);
 			});
 		},
 		onDragStart: () => useGraphUIStore.getState().activateNode(nodeId),

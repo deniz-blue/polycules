@@ -1,13 +1,17 @@
 // Force directed layout calculations
 
 import { type Vec2, vec2, vec2sub, vec2mul, vec2add, vec2average } from "@deniz-blue/vec2";
-import { forceCenter, forceLink, forceManyBody, forceSimulation, type SimulationLinkDatum, type SimulationNodeDatum } from "d3-force";
+import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationLinkDatum, type SimulationNodeDatum } from "d3-force";
 import type { Graph, NodeId } from "./store";
 
 type D3Extra = {
 	vx?: number;
 	vy?: number;
+	fx?: number;
+	fy?: number;
 };
+
+const SETTLED_ALPHA = 0.001;
 
 export const getCombinations2 = <T>(array: T[]): [T, T][] => {
 	let results: [T, T][] = [];
@@ -21,14 +25,13 @@ export const getCombinations2 = <T>(array: T[]): [T, T][] => {
 
 export interface ComputeResult {
 	nodes: Record<NodeId, Vec2 & D3Extra>;
+	graph: Graph;
+	alpha: number;
 };
 
 export const compute = (
 	root: Graph,
 	prev?: ComputeResult,
-	meta?: {
-		isDragging?: boolean;
-	},
 ): ComputeResult => {
 	// 1. apply force between Person[] to drift them apart // d3.forceManyBody
 	// 2. apply glue force between system members so they show up as a group
@@ -36,8 +39,14 @@ export const compute = (
 	// 3. apply force according to relationships // d3.forceLink
 	// 4. apply group force to group relationships // like #2 but diff
 
-	let result: ComputeResult = structuredClone(prev) ?? {
-		nodes: {},
+	const changed = !prev || prev.graph.nodes !== root.nodes || prev.graph.edges !== root.edges;
+	const alpha = changed ? 1 : prev.alpha;
+	if (!changed && alpha < SETTLED_ALPHA) return prev;
+
+	let result: ComputeResult = {
+		nodes: { ...prev?.nodes },
+		graph: { nodes: root.nodes, edges: root.edges },
+		alpha,
 	};
 
 
@@ -93,9 +102,6 @@ export const compute = (
 	// }
 
 	const relationshipLinks: SimulationLinkDatum<Datum>[] = [];
-	const p2pRelationshipLinks: SimulationLinkDatum<Datum>[] = [];
-	const p2sRelationshipLinks: SimulationLinkDatum<Datum>[] = [];
-	const s2sRelationshipLinks: SimulationLinkDatum<Datum>[] = [];
 
 	for (const edge of root.edges) {
 		const sourceId = edge.from;
@@ -148,18 +154,18 @@ export const compute = (
 
 	const sim = forceSimulation<Datum>()
 		.stop()
+		.alpha(alpha)
 		.nodes(nodes)
 		// .force("charge", forceManyBody<Datum>().strength(d => d.system ? 0 : -1).distanceMin(10).distanceMax(200))
-		.force("charge", forceManyBody<Datum>().strength(d => -1).distanceMin(10).distanceMax(200))
+		.force("charge", forceManyBody<Datum>().strength(-1500).distanceMax(1000))
 		// .force("alters", forceLink<Datum, SimulationLinkDatum<Datum>>(alterLinks).id(datumId).strength(0.02))
-		.force("rel-p2p", forceLink<Datum, SimulationLinkDatum<Datum>>(p2pRelationshipLinks).id(datumId).strength(0.01))
-		.force("rel-p2s", forceLink<Datum, SimulationLinkDatum<Datum>>(p2sRelationshipLinks).id(datumId).strength(0.0001))
-		.force("rel-s2s", forceLink<Datum, SimulationLinkDatum<Datum>>(s2sRelationshipLinks).id(datumId).strength(0.0000001))
-
-	if (!meta?.isDragging) sim
-		.force("center", forceCenter(0, 0).strength(0.01))
+		.force("relationships", forceLink<Datum, SimulationLinkDatum<Datum>>(relationshipLinks).id(datumId).distance(180))
+		.force("collide", forceCollide<Datum>(70).iterations(2))
+		.force("x", forceX<Datum>().strength(0.03))
+		.force("y", forceY<Datum>().strength(0.03));
 
 	sim.tick();
+	result.alpha = sim.alpha();
 
 	sim.nodes().forEach(n => {
 		result.nodes[n.id] = n as Vec2 & D3Extra;

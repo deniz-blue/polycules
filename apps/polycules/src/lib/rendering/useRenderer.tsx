@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { compute, type ComputeResult } from "../force";
-import { useGraphUIStore } from "../useGraphUIStore";
 import { useGraphStore } from "../store";
 import { dispatchFps, dispatchRender } from "./useRenderingStore";
 import { create } from "zustand";
@@ -14,9 +13,7 @@ export const useRenderer = () => {
 	useEffect(() => {
 		let lastTime = performance.now();
 		const render: FrameRequestCallback = (time) => {
-			const coords = compute(useGraphStore.getState(), useCoordsStore.getState().coords ?? undefined, {
-				isDragging: !!useGraphUIStore.getState().activeNodeIds,
-			});
+			const coords = compute(useGraphStore.getState(), useCoordsStore.getState().coords ?? undefined);
 
 			useCoordsStore.setState({ coords });
 
