@@ -6,6 +6,7 @@ import type { LegacyPolyculeManifest } from "../../lib/legacy-schema/legacy-type
 import { usePolyculeStore } from "../../lib/polycule-store";
 import { useCoordsStore } from "../../lib/rendering/useRenderer";
 import { decodeGraph, encodeGraph, linkFormatOf } from "../../lib/serde";
+import { keepLinkAcrossReload, linkAfterReload } from "./linkAcrossReload";
 
 export type LinkState =
 	| { status: "loading" }
@@ -30,9 +31,11 @@ export const usePolyculeLink = (): LinkState => {
 	}, 400);
 
 	useEffect(() => {
-		const link = window.location.hash.slice(1);
-		if (link === shownLink.current) return;
-		shownLink.current = link;
+		const addressed = window.location.hash.slice(1);
+		if (addressed === shownLink.current) return;
+		const link = linkAfterReload(addressed);
+		shownLink.current = addressed;
+		if (link !== addressed) show(link);
 		stopFollowing.current?.();
 		stopFollowing.current = undefined;
 		modals.closeAll();
@@ -68,11 +71,21 @@ const followEdits = (write: (root: LegacyPolyculeManifest) => void, writeNow: (l
 		edited = true;
 		write(state.root);
 	});
-	const flush = () => edited && writeNow(currentLink());
+	const flush = () => {
+		if (!edited) return;
+		const link = currentLink();
+		keepLinkAcrossReload(link);
+		writeNow(link);
+	};
+	const flushIfHidden = () => document.visibilityState === "hidden" && flush();
 	window.addEventListener("blur", flush);
+	window.addEventListener("pagehide", flush);
+	document.addEventListener("visibilitychange", flushIfHidden);
 
 	return () => {
 		unsubscribe();
 		window.removeEventListener("blur", flush);
+		window.removeEventListener("pagehide", flush);
+		document.removeEventListener("visibilitychange", flushIfHidden);
 	};
 };
