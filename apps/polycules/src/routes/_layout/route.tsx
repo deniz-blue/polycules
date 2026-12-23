@@ -19,7 +19,7 @@ function LayoutPage() {
 		<Workspace>
 			<Outlet />
 			<Shortcuts />
-			<Overlays />
+			{import.meta.env.DEV && <Overlays />}
 		</Workspace>
 	)
 }
