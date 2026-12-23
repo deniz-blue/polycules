@@ -26,8 +26,8 @@ const { subscription } = createJetstream({
 		});
 
 		if (collection === "blue.deniz.poly.relationship") {
-			if (event.commit.operation === "delete") useGraphStore.getState().processRelationshipDelete(did as AtprotoDid);
-			else useGraphStore.getState().addRelationshipRecord(did as AtprotoDid, event.commit.record as any);
+			if (event.commit.operation === "delete") useGraphStore.getState().processRelationshipDelete(did as AtprotoDid, rkey);
+			else useGraphStore.getState().addRelationshipRecord(did as AtprotoDid, rkey, event.commit.record as any);
 		};
 	},
 });

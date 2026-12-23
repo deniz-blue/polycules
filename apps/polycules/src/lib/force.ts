@@ -109,7 +109,7 @@ export const compute = (
 
 	const relationshipLinks: SimulationLinkDatum<Datum>[] = [];
 
-	for (const edge of root.edges) {
+	for (const edge of new Map(root.edges.map(e => [`${e.from} ${e.to}`, e])).values()) {
 		const sourceId = edge.from;
 		const targetId = edge.to;
 		relationshipLinks.push({ source: sourceId, target: targetId });

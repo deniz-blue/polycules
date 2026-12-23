@@ -8,5 +8,6 @@ export const LegacyRelationshipSchema = z.looseObject({
     to: LegacyGraphNodeRefSchema,
 
     label: z.string().nullish(),
-    // might expand!
+    line: z.string().optional(),
+    color: z.string().nullish(),
 });

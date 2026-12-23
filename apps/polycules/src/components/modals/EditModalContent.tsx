@@ -1,17 +1,18 @@
-import { ActionIcon, Anchor, Avatar, Button, Center, Collapse, Divider, Group, Input, Loader, Menu, Paper, Select, SelectProps, SimpleGrid, Stack, Text, TextInput } from "@mantine/core";
+import { ActionIcon, Anchor, Button, Center, Collapse, Divider, Group, Input, Loader, Menu, Paper, Select, SelectProps, SimpleGrid, Stack, Text, TextInput } from "@mantine/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BlueDenizPolyRelationship, HostPluralSystemMember, HostPluralSystemProfile } from "../../lexicons";
 import { isHandle, type AtprotoDid, type CanonicalResourceUri, type Handle, type RecordKey } from "@atcute/lexicons/syntax";
-import { IconAt, IconCheck, IconDots, IconExternalLink, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconAt, IconCheck, IconDots, IconExternalLink, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { parseCanonicalResourceUriValid } from "../../lib/atproto/util";
 import { isAtprotoDid } from "@atcute/identity";
 import { ReactNode, useCallback, useState } from "react";
-import { useATProtoAuthStore } from "../../lib/atproto/useATProtoStore";
+import { deleteRelationship, saveRelationship } from "../../lib/atproto/relationship-records";
+import { readStyle, type RelationshipStyle } from "../../lib/relationship-style";
+import { RelationshipPerson } from "../atproto/RelationshipPerson";
+import { RelationshipStyleFields } from "../RelationshipStyleFields";
 import * as TID from "@atcute/tid";
 import { ResolvedActor } from "@atcute/identity-resolver";
 import { notifications } from "@mantine/notifications";
-import { AppBskyActorProfile } from "@atcute/bluesky";
-import { isBlob } from "@atcute/lexicons/interfaces";
 
 export const EditModalContent = ({
 	did,
@@ -65,6 +66,7 @@ export const AddRelationship = ({
 	const [toInput, setToInput] = useState("");
 	const [fromMemberRkey, setFromMemberRkey] = useState<string | null>(null);
 	const [toMemberRkey, setToMemberRkey] = useState<string | null>(null);
+	const [style, setStyle] = useState<RelationshipStyle>({});
 
 	const toIdentity = useQuery<ResolvedActor>({
 		enabled: isHandle(toInput) || isAtprotoDid(toInput),
@@ -86,37 +88,28 @@ export const AddRelationship = ({
 			toDid: AtprotoDid,
 			toMemberRecordKey: string | null,
 		}) => {
-			const { rpc, agent } = useATProtoAuthStore.getState();
-
-			if (!rpc || !agent) throw new Error("Not authenticated");
-
-			await rpc.post("com.atproto.repo.putRecord", {
-				input: {
-					repo: agent.sub,
-					collection: "blue.deniz.poly.relationship",
-					rkey: TID.now(),
-					record: {
-						$type: "blue.deniz.poly.relationship",
-						via: fromMemberRecordKey ? {
-							$type: "blue.deniz.poly.relationship#recordLink",
-							uri: `at://${did}/host.plural.system.member/${fromMemberRecordKey}`,
-						} : undefined,
-						subject: toMemberRecordKey ? {
-							$type: "blue.deniz.poly.relationship#recordLink",
-							uri: `at://${toDid}/host.plural.system.member/${toMemberRecordKey}`,
-						} : {
-							$type: "blue.deniz.poly.relationship#didLink",
-							did: toDid,
-						},
-						createdAt: new Date().toISOString(),
-					} as BlueDenizPolyRelationship.Main,
+			await saveRelationship(TID.now(), {
+				$type: "blue.deniz.poly.relationship",
+				via: fromMemberRecordKey ? {
+					$type: "blue.deniz.poly.relationship#recordLink",
+					uri: `at://${did}/host.plural.system.member/${fromMemberRecordKey}`,
+				} : undefined,
+				subject: toMemberRecordKey ? {
+					$type: "blue.deniz.poly.relationship#recordLink",
+					uri: `at://${toDid}/host.plural.system.member/${toMemberRecordKey}`,
+				} : {
+					$type: "blue.deniz.poly.relationship#didLink",
+					did: toDid,
 				},
-			})
+				...readStyle(style),
+				createdAt: new Date().toISOString(),
+			});
 		},
 		onSuccess: () => {
 			setToInput("");
 			setFromMemberRkey(null);
 			setToMemberRkey(null);
+			setStyle({});
 		},
 		onError: (error) => {
 			console.error("Failed to add relationship", error);
@@ -135,7 +128,7 @@ export const AddRelationship = ({
 			fromMemberRecordKey: fromMemberRkey,
 			toMemberRecordKey: toMemberRkey,
 		});
-	}, [fromMemberRkey, toMemberRkey, mutation, toIdentity]);
+	}, [fromMemberRkey, toMemberRkey, style, mutation, toIdentity]);
 
 	return (
 		<Stack
@@ -186,6 +179,10 @@ export const AddRelationship = ({
 					)}
 				</Stack>
 			</SimpleGrid>
+
+			<Stack gap="xs" w="100%">
+				<RelationshipStyleFields value={style} onChange={patch => setStyle(current => ({ ...current, ...patch }))} />
+			</Stack>
 
 			<Button
 				onClick={onAddRelationship}
@@ -267,121 +264,36 @@ export const Relationship = ({
 	rkey: RecordKey;
 }) => {
 	const [showConfirmation, setShowConfirmation] = useState(false);
+	const [editing, setEditing] = useState(false);
+	const { did, memberRkey } = readSubject(relationship);
 
-	let did: AtprotoDid;
-	let memberRkey: string | null = null;
-
-	if (relationship.subject.$type === "blue.deniz.poly.relationship#didLink") did = relationship.subject.did as AtprotoDid;
-	else if (relationship.subject.$type === "blue.deniz.poly.relationship#recordLink") {
-		const uri = relationship.subject.uri as CanonicalResourceUri;
-		const parsed = parseCanonicalResourceUriValid(uri);
-		if (!parsed) throw new Error("Invalid URI in relationship subject");
-		did = parsed.repo as AtprotoDid;
-		memberRkey = parsed.rkey;
-	} else {
-		throw new Error("Unknown relationship type");
-	};
-
-	const qBlueSkyProfile = useQuery<AppBskyActorProfile.Main>({
-		queryKey: ["at", did, "app.bsky.actor.profile", "self"],
-	});
-
-	const qSystemMember = useQuery<HostPluralSystemMember.Main>({
-		queryKey: ["at", did, "host.plural.system.member", memberRkey!],
-		enabled: !!memberRkey,
-	});
-
-	const qSystemProfile = useQuery<HostPluralSystemProfile.Main>({
-		queryKey: ["at", did, "host.plural.system.profile", "self"],
-		enabled: !!memberRkey,
-	});
-
-	const qIdentity = useQuery<ResolvedActor>({
-		queryKey: ["identity", did],
-	});
-
-	const [deleted, setDeleted] = useState(false);
 	const deleteMutation = useMutation({
-		mutationFn: async () => {
-			const { rpc, agent } = useATProtoAuthStore.getState();
-			if (!rpc || !agent) throw new Error("Not authenticated");
-
-			await rpc.post("com.atproto.repo.deleteRecord", {
-				input: {
-					repo: agent.sub,
-					collection: "blue.deniz.poly.relationship",
-					rkey,
-				},
-			});
-		},
-		onSuccess: () => {
-			setDeleted(true);
-		},
+		mutationFn: () => deleteRelationship(rkey),
+		onError: (error) => notifyFailure("Failed to remove relationship", error),
 	});
-
-	const avatarCid = isBlob(qSystemMember.data?.avatar) ? qSystemMember.data.avatar.ref.$link : undefined;
-	const avatarUrl = avatarCid ? (
-		`${qIdentity.data?.pds.replace(/\/$/, "")}/xrpc/com.atproto.sync.getBlob?did=${did}&cid=${avatarCid}`
-	) : `https://blobs.blue/${did}/avatar-thumb`;
-
-	const title = memberRkey
-		? (qSystemMember.data?.displayName ?? qSystemMember.data?.name ?? memberRkey)
-		: (qBlueSkyProfile.data?.displayName ?? did);
-
-	const systemTitle = memberRkey
-		? (qSystemProfile.data?.displayName ?? "System")
-		: "";
-
-	const handle = qIdentity.data?.handle
-		? `@${qIdentity.data.handle}`
-		: did;
 
 	return (
 		<Paper w="100%">
 			<Group gap={0} wrap="nowrap" align="center">
-				<Button
-					variant="subtle"
-					color="gray"
-					size="md"
-					flex="1"
-					justify="left"
-					styles={{
-						root: { padding: 4 },
-						label: { overflow: "visible" },
-						section: { marginInlineStart: 4 },
-					}}
-					leftSection={(
-						<Avatar
-							src={avatarUrl}
-							size="sm"
-						/>
-					)}
-				>
-					<Stack
-						c="var(--mantine-color-text)"
-						fw="normal"
-						ta="start"
-						gap={4}
-					>
-						<Text span inline inherit>
-							{title}
-						</Text>
-						<Text span inline c="dimmed" fz="xs">
-							{systemTitle ? `${systemTitle} - ` : ""}{handle}
-						</Text>
-					</Stack>
-				</Button>
+				<RelationshipPerson did={did} memberRkey={memberRkey} style={readStyle(relationship)} />
 				<Menu>
 					<Menu.Target>
 						<ActionIcon
 							size="input-md"
 							color="gray"
 							variant="subtle"
+							aria-label="More"
 						>
 							<IconDots size={16} />
 						</ActionIcon>
 					</Menu.Target>
 					<Menu.Dropdown>
+						<Menu.Item
+							leftSection={<IconPencil size={16} />}
+							onClick={() => setEditing(true)}
+						>
+							Edit
+						</Menu.Item>
 						<Menu.Item
 							color="red"
 							leftSection={<IconTrash size={16} />}
@@ -408,6 +320,9 @@ export const Relationship = ({
 					</Menu.Dropdown>
 				</Menu>
 			</Group>
+			<Collapse expanded={editing}>
+				{editing && <EditRelationship rkey={rkey} relationship={relationship} onDone={() => setEditing(false)} />}
+			</Collapse>
 			<Collapse expanded={showConfirmation}>
 				<Paper p="xs" withBorder>
 					<Stack gap={4} align="center">
@@ -417,7 +332,7 @@ export const Relationship = ({
 								color="red"
 								size="compact-sm"
 								onClick={() => deleteMutation.mutate()}
-								loading={deleteMutation.isPending || deleted}
+								loading={deleteMutation.isPending}
 							>
 								Yes, remove
 							</Button>
@@ -434,4 +349,58 @@ export const Relationship = ({
 			</Collapse>
 		</Paper>
 	);
+};
+
+const EditRelationship = ({
+	relationship,
+	rkey,
+	onDone,
+}: {
+	relationship: BlueDenizPolyRelationship.Main;
+	rkey: RecordKey;
+	onDone: () => void;
+}) => {
+	const [changes, setChanges] = useState<RelationshipStyle>({});
+	const mutation = useMutation({
+		mutationFn: () => saveRelationship(rkey, withChanges(relationship, changes)),
+		onSuccess: onDone,
+		onError: (error) => notifyFailure("Failed to save relationship", error),
+	});
+
+	return (
+		<Paper p="xs" withBorder>
+			<Stack gap="xs">
+				<RelationshipStyleFields
+					value={{ ...readStyle(relationship), ...changes }}
+					onChange={patch => setChanges(current => ({ ...current, ...patch }))}
+				/>
+				<Group justify="center">
+					<Button size="compact-sm" onClick={() => mutation.mutate()} loading={mutation.isPending}>
+						Save
+					</Button>
+					<Button size="compact-sm" color="gray" onClick={onDone}>
+						Cancel
+					</Button>
+				</Group>
+			</Stack>
+		</Paper>
+	);
+};
+
+const withChanges = (relationship: BlueDenizPolyRelationship.Main, changes: RelationshipStyle) => {
+	const cleaned = readStyle(changes);
+	const changed = Object.keys(changes) as (keyof RelationshipStyle)[];
+	return { ...relationship, ...Object.fromEntries(changed.map(key => [key, cleaned[key]])) };
+};
+
+const notifyFailure = (title: string, error: Error) => {
+	console.error(title, error);
+	notifications.show({ title, message: "An error occurred. Please try again.", color: "red" });
+};
+
+const readSubject = ({ subject }: BlueDenizPolyRelationship.Main): { did: AtprotoDid; memberRkey?: string } => {
+	if (subject.$type === "blue.deniz.poly.relationship#didLink") return { did: subject.did as AtprotoDid };
+	if (subject.$type !== "blue.deniz.poly.relationship#recordLink") throw new Error("Unknown relationship type");
+	const { repo, rkey } = parseCanonicalResourceUriValid(subject.uri as CanonicalResourceUri);
+	return { did: repo as AtprotoDid, memberRkey: rkey };
 };

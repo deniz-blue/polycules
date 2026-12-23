@@ -7,9 +7,11 @@ import { isHandle, type AtprotoDid, type CanonicalResourceUri } from "@atcute/le
 import { queryClient } from "../query-client";
 import { isAtprotoDid } from "@atcute/identity";
 import type { Group } from "./groups";
+import { readStyle, type RelationshipStyle } from "./relationship-style";
 
 export type NodeId = AtprotoDid | CanonicalResourceUri;
 export type Edge<Id extends string = NodeId> = { from: Id; to: Id; };
+export type RecordEdge = Edge & { record: CanonicalResourceUri; style: RelationshipStyle; };
 
 export const relationshipNodeId = async (rel: BlueDenizPolyRelationship.Main, dids?: string[]): Promise<NodeId | null> => {
 	if (rel.subject.$type === "blue.deniz.poly.relationship#didLink") {
@@ -28,14 +30,14 @@ export const relationshipNodeId = async (rel: BlueDenizPolyRelationship.Main, di
 	} else return null;
 };
 
-export interface Graph<Id extends string = string> {
+export interface Graph<Id extends string = string, E extends Edge<Id> = Edge<Id>> {
 	nodes: Id[];
-	edges: Edge<Id>[];
+	edges: E[];
 	groups?: Group[];
 };
 
 interface StoreActions {
-	processRelationshipDelete: (source: AtprotoDid) => Promise<void>;
+	processRelationshipDelete: (source: AtprotoDid, rkey: string) => void;
 
 	// Higher calls
 	removeSingleNodes: (except: AtprotoDid[]) => void;
@@ -43,11 +45,13 @@ interface StoreActions {
 	// Lower calls
 	crawlDid: (did: AtprotoDid) => Promise<void>;
 	crawlDidConditional: (did: AtprotoDid) => Promise<void>;
-	crawlRelationship: (source: AtprotoDid, record: BlueDenizPolyRelationship.Main) => Promise<void>;
-	addRelationshipRecord: (source: AtprotoDid, record: BlueDenizPolyRelationship.Main) => Promise<void>;
+	crawlRelationship: (source: AtprotoDid, rkey: string, record: BlueDenizPolyRelationship.Main) => Promise<void>;
+	addRelationshipRecord: (source: AtprotoDid, rkey: string, record: BlueDenizPolyRelationship.Main) => Promise<void>;
 }
 
-export const useGraphStore = create<Graph<NodeId> & StoreActions>()(
+const recordUri = (source: AtprotoDid, rkey: string): CanonicalResourceUri => `at://${source}/blue.deniz.poly.relationship/${rkey}`;
+
+export const useGraphStore = create<Graph<NodeId, RecordEdge> & StoreActions>()(
 	immer((set, get) => ({
 		nodes: [],
 		edges: [],
@@ -69,13 +73,13 @@ export const useGraphStore = create<Graph<NodeId> & StoreActions>()(
 				queryKey: ["at", did, "blue.deniz.poly.relationship", "*"],
 			});
 
-			for (const [__rkey, record] of Object.entries(relationships)) {
-				await get().crawlRelationship(did, record);
+			for (const [rkey, record] of Object.entries(relationships)) {
+				await get().crawlRelationship(did, rkey, record);
 			};
 		},
 
-		crawlRelationship: async (source, record) => {
-			await get().addRelationshipRecord(source, record);
+		crawlRelationship: async (source, rkey, record) => {
+			await get().addRelationshipRecord(source, rkey, record);
 
 			if (record.subject.$type === "blue.deniz.poly.relationship#didLink")
 				await get().crawlDidConditional(record.subject.did as AtprotoDid);
@@ -89,7 +93,7 @@ export const useGraphStore = create<Graph<NodeId> & StoreActions>()(
 			};
 		},
 
-		addRelationshipRecord: async (source, record) => {
+		addRelationshipRecord: async (source, rkey, record) => {
 			let from: NodeId = source;
 			let to: NodeId;
 
@@ -102,15 +106,12 @@ export const useGraphStore = create<Graph<NodeId> & StoreActions>()(
 				to = await resolveUriAsCanonical(record.subject.uri);
 			else return;
 
-			const edge: Edge = { from, to };
+			const edge: RecordEdge = { from, to, record: recordUri(source, rkey), style: readStyle(record) };
 
 			console.log("Processing relationship record", { source, record, edge });
 
 			set(state => {
-				if (!state.edges.some(e => e.from === edge.from && e.to === edge.to)) {
-					state.edges.push(edge);
-					console.log("Added edge", edge);
-				};
+				state.edges = [...state.edges.filter(e => e.record !== edge.record), edge];
 
 				for (const end of [edge.from, edge.to]) {
 					if (!state.nodes.includes(end)) {
@@ -121,13 +122,10 @@ export const useGraphStore = create<Graph<NodeId> & StoreActions>()(
 			});
 		},
 
-		processRelationshipDelete: async (source) => {
+		processRelationshipDelete: (source, rkey) => {
 			set(state => {
-				state.nodes = state.nodes.filter(n => n !== source);
-				state.edges = state.edges.filter(e => e.from !== source && e.to !== source);
-				console.log("Removed node and edges for", source);
+				state.edges = state.edges.filter(e => e.record !== recordUri(source, rkey));
 			});
-			// await get().addToGraph(source);
 			get().removeSingleNodes([source]);
 		},
 

@@ -12,7 +12,31 @@ const _mainSchema = /*#__PURE__*/ v.record(
   /*#__PURE__*/ v.tidString(),
   /*#__PURE__*/ v.object({
     $type: /*#__PURE__*/ v.literal("blue.deniz.poly.relationship"),
+    /**
+     * Hex color of the line, like #4c6ef5
+     * @maxLength 7
+     */
+    color: /*#__PURE__*/ v.optional(
+      /*#__PURE__*/ v.constrain(/*#__PURE__*/ v.string(), [
+        /*#__PURE__*/ v.stringLength(0, 7),
+      ]),
+    ),
     createdAt: /*#__PURE__*/ v.datetimeString(),
+    /**
+     * @maxLength 400
+     * @maxGraphemes 40
+     */
+    label: /*#__PURE__*/ v.optional(
+      /*#__PURE__*/ v.constrain(/*#__PURE__*/ v.string(), [
+        /*#__PURE__*/ v.stringLength(0, 400),
+        /*#__PURE__*/ v.stringGraphemes(0, 40),
+      ]),
+    ),
+    line: /*#__PURE__*/ v.optional(
+      /*#__PURE__*/ v.string<
+        "dash-dot" | "dashed" | "dotted" | "double" | "solid" | (string & {})
+      >(),
+    ),
     get subject() {
       return /*#__PURE__*/ v.variant([didLinkSchema, recordLinkSchema]);
     },

@@ -9,7 +9,8 @@ import { GraphNode } from "../../../components/svg/GraphNode";
 import { parseCanonicalResourceUriValid } from "../../../lib/atproto/util";
 import { useQuery } from "@tanstack/react-query";
 import type { AppBskyActorProfile } from "@atcute/bluesky";
-import { GraphLink } from "../../../components/svg/GraphLink";
+import { GraphLinks } from "../../../components/svg/GraphLinks";
+import { useStableGraph } from "../../../lib/useStableGraph";
 import { Menu, Stack } from "@mantine/core";
 import { ResolvedActor } from "@atcute/identity-resolver";
 import { HostPluralSystemMember, HostPluralSystemProfile } from "../../../lexicons";
@@ -39,23 +40,16 @@ function RouteComponent() {
 	const edges = useGraphStore(state => state.edges);
 	const nodes = useGraphStore(state => state.nodes);
 
-	useRenderer(() => useGraphStore.getState());
+	const graph = useStableGraph({ nodes, edges });
+	useRenderer(() => graph);
 
 	useEffect(() => {
 		useGraphStore.getState().crawlDid(subject as AtprotoDid);
 	}, [subject]);
 
-	console.log({ edges, nodes });
-
 	return (
 		<g>
-			{edges.map((edge, i) => (
-				<GraphLink
-					key={i}
-					from={edge.from}
-					to={edge.to}
-				/>
-			))}
+			<GraphLinks links={edges.map(edge => ({ ...edge, authored: true }))} />
 
 			{nodes.map(nodeId => (
 				<AtGraphNode key={nodeId} nodeId={nodeId} />

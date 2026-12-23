@@ -1,11 +1,12 @@
 import { memo, useMemo } from "react";
-import type { LegacyPerson, LegacyPolyculeManifest } from "../../lib/legacy-schema/legacy-types";
+import type { LegacyPerson } from "../../lib/legacy-schema/legacy-types";
 import { nodeKey, polyculeGraph } from "../../lib/polycule-graph";
 import { findNode, findSystem, usePolyculeStore } from "../../lib/polycule-store";
 import { useRenderer } from "../../lib/rendering/useRenderer";
-import type { Graph } from "../../lib/store";
+import { readStyle } from "../../lib/relationship-style";
+import { useStableGraph } from "../../lib/useStableGraph";
 import { useGraphUIStore } from "../../lib/useGraphUIStore";
-import { GraphLink } from "../svg/GraphLink";
+import { GraphLinks } from "../svg/GraphLinks";
 import { GraphNode } from "../svg/GraphNode";
 import { GraphSystem } from "../svg/GraphNodeGroup";
 import { Information } from "./Information";
@@ -13,14 +14,9 @@ import { linkDrag } from "./linkDrag";
 import { NewLink } from "./NewLink";
 import { PersonActions } from "./PersonActions";
 
-const useStableGraph = (root: LegacyPolyculeManifest): Graph => {
-	const serialized = useMemo(() => JSON.stringify(polyculeGraph(root)), [root]);
-	return useMemo(() => JSON.parse(serialized), [serialized]);
-};
-
 export const PolyculeGraph = () => {
 	const root = usePolyculeStore(state => state.root);
-	const graph = useStableGraph(root);
+	const graph = useStableGraph(useMemo(() => polyculeGraph(root), [root]));
 
 	useRenderer(() => useGraphUIStore.getState().newLink ? undefined : graph);
 
@@ -37,9 +33,11 @@ export const PolyculeGraph = () => {
 				/>
 			))}
 
-			{root.relationships
-				.filter(r => findNode(root, r.from) && findNode(root, r.to))
-				.map(r => <GraphLink key={r.id} from={nodeKey(r.from)} to={nodeKey(r.to)} />)}
+			<GraphLinks
+				links={root.relationships
+					.filter(r => findNode(root, r.from) && findNode(root, r.to))
+					.map(r => ({ from: nodeKey(r.from), to: nodeKey(r.to), style: readStyle(r) }))}
+			/>
 
 			{root.people.map(person => <PolyculePerson key={person.id} person={person} />)}
 

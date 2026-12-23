@@ -16,6 +16,8 @@ const DefaultGraphTheme = {
 
 	linkColor: "#333333",
 	linkWidth: 12,
+
+	backgroundColor: "#242424",
 };
 
 export const useGraphTheme = create<typeof DefaultGraphTheme>()(() => DefaultGraphTheme);

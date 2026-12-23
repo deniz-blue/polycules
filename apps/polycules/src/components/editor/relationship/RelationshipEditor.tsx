@@ -1,11 +1,13 @@
-import { Button, Group, Paper, Stack, TextInput, UnstyledButton } from "@mantine/core";
+import { Button, Group, Paper, Stack, UnstyledButton } from "@mantine/core";
 import type { ContextModalProps } from "@mantine/modals";
 import { IconArrowsRightLeft } from "@tabler/icons-react";
 import type { LegacyGraphNodeRef } from "../../../lib/legacy-schema/legacy-types";
 import { usePolyculeStore } from "../../../lib/polycule-store";
+import { readStyle } from "../../../lib/relationship-style";
 import { openAppModal } from "../../../modals";
 import { GraphNodeRefCard } from "../../cards/GraphNodeCard";
 import { AppModalHeader } from "../../modal/AppModalHeader";
+import { RelationshipStyleFields } from "../../RelationshipStyleFields";
 
 export const RelationshipEditorModal = ({
 	innerProps: { id },
@@ -28,11 +30,9 @@ export const RelationshipEditorModal = ({
 				<EndButton node={relationship.to} />
 			</Group>
 
-			<TextInput
-				label="Label"
-				placeholder="<no label>"
-				value={relationship.label ?? ""}
-				onChange={e => updateRelationship(id, { label: e.currentTarget.value || undefined })}
+			<RelationshipStyleFields
+				value={{ line: readStyle(relationship).line, label: relationship.label ?? undefined, color: relationship.color ?? undefined }}
+				onChange={patch => updateRelationship(id, patch)}
 			/>
 
 			<Button
