@@ -13,13 +13,22 @@ export const RelationshipPerson = ({
 	did,
 	memberRkey,
 	style = {},
-	towards,
+	ownDid,
+	ownMemberRkey,
 }: {
 	did: AtprotoDid;
 	memberRkey?: string;
 	style?: RelationshipStyle;
-	towards?: string;
+	ownDid: AtprotoDid;
+	ownMemberRkey?: string;
 }) => {
+	const qOwnMembers = useQuery<Record<string, HostPluralSystemMember.Main>>({
+		queryKey: ["at", ownDid, "host.plural.system.member", "*"],
+		enabled: !!ownMemberRkey,
+	});
+	const ownMember = ownMemberRkey ? qOwnMembers.data?.[ownMemberRkey] : undefined;
+	const ownMemberName = ownMember?.displayName ?? ownMember?.name ?? ownMemberRkey;
+
 	const qBlueSkyProfile = useQuery<AppBskyActorProfile.Main>({
 		queryKey: ["at", did, "app.bsky.actor.profile", "self"],
 	});
@@ -90,12 +99,12 @@ export const RelationshipPerson = ({
 				<Text span inline c="dimmed" fz="xs">
 					{systemTitle ? `${systemTitle} - ` : ""}{handle}
 				</Text>
-				{(towards || style.line || style.color || style.label) && (
+				{(ownMemberName || style.line || style.color || style.label) && (
 					<Group gap={6}>
-						{towards && (
+						{ownMemberName && (
 							<Group gap={2} wrap="nowrap">
-								<IconArrowRight size={12} aria-label="to" />
-								<Text span inline fz="xs">{towards}</Text>
+								<IconArrowRight size={12} aria-label="with" />
+								<Text span inline fz="xs">{ownMemberName}</Text>
 							</Group>
 						)}
 						{(style.line || style.color || style.label) && <LineSample line={style.line} color={style.color} />}

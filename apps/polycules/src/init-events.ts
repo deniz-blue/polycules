@@ -3,7 +3,6 @@ import { createJetstream } from "./lib/atproto/jetstream";
 import { useATProtoAuthStore } from "./lib/atproto/useATProtoStore";
 import { queryClient } from "./query-client";
 import type { AtprotoDid } from "@atcute/lexicons/syntax";
-import { useGraphStore } from "./lib/store";
 
 useATProtoAuthStore.getState().initialize();
 
@@ -24,13 +23,6 @@ const { subscription } = createJetstream({
 		await queryClient.invalidateQueries({
 			queryKey: ["at", did as AtprotoDid, collection as keyof Records, "*"],
 		});
-
-		if (collection === "blue.deniz.poly.relationship") {
-			const { nodes, processRelationshipDelete, addRelationshipRecord } = useGraphStore.getState();
-			if (event.commit.operation === "delete") processRelationshipDelete(did as AtprotoDid, rkey);
-			else if (nodes.some(node => node === did || node.startsWith(`at://${did}/`)))
-				addRelationshipRecord(did as AtprotoDid, rkey, event.commit.record as any);
-		};
 	},
 });
 

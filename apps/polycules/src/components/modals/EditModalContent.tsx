@@ -1,4 +1,4 @@
-import { ActionIcon, Anchor, Button, Center, Collapse, Divider, Group, Input, Loader, Menu, Paper, Select, SelectProps, SimpleGrid, Stack, Text, TextInput } from "@mantine/core";
+import { ActionIcon, Anchor, Badge, Button, Center, Collapse, Divider, Group, Input, Loader, Menu, Paper, Select, SelectProps, SimpleGrid, Stack, Text, TextInput } from "@mantine/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BlueDenizPolyRelationship, HostPluralSystemMember, HostPluralSystemProfile } from "../../lexicons";
 import { isHandle, type AtprotoDid, type CanonicalResourceUri, type Handle, type RecordKey } from "@atcute/lexicons/syntax";
@@ -9,10 +9,12 @@ import { ReactNode, useCallback, useRef, useState } from "react";
 import { deleteRelationship, saveRelationship } from "../../lib/atproto/relationship-records";
 import { readStyle, type RelationshipStyle } from "../../lib/relationship-style";
 import type { IncomingRelationship } from "../../lib/atproto/incoming-relationships";
+import { memberRkeyIn } from "../../lib/atproto/relationship-ends";
 import { queryClient } from "../../query-client";
 import { ProfileLinkItems } from "../atproto/ProfileLinkItems";
 import { RelationshipPerson } from "../atproto/RelationshipPerson";
-import { IncomingRelationships } from "./IncomingRelationships";
+import { RelationshipRequests } from "./RelationshipRequests";
+import { useReturnState } from "../../lib/store";
 import { RelationshipStyleFields } from "../RelationshipStyleFields";
 import * as TID from "@atcute/tid";
 import { ResolvedActor } from "@atcute/identity-resolver";
@@ -58,7 +60,7 @@ export const EditModalContent = ({
 
 			<Stack gap={0}>
 				{Object.entries(relationships.data ?? {}).map(([rkey, relationship]) => (
-					<Relationship key={rkey} rkey={rkey} relationship={relationship} />
+					<Relationship key={rkey} did={did} rkey={rkey} relationship={relationship} />
 				))}
 
 				{relationships.data && Object.keys(relationships.data).length === 0 && (
@@ -68,9 +70,7 @@ export const EditModalContent = ({
 				)}
 			</Stack>
 
-			<Divider label="People who have relationships with this actor" />
-
-			<IncomingRelationships did={did} onAdd={fillForm} />
+			<RelationshipRequests did={did} onAdd={fillForm} />
 		</Stack>
 	)
 };
@@ -283,15 +283,18 @@ export const MemberPicker = ({
 };
 
 export const Relationship = ({
+	did: ownDid,
 	relationship,
 	rkey,
 }: {
+	did: AtprotoDid;
 	relationship: BlueDenizPolyRelationship.Main;
 	rkey: RecordKey;
 }) => {
 	const [showConfirmation, setShowConfirmation] = useState(false);
 	const [editing, setEditing] = useState(false);
 	const { did, memberRkey } = readSubject(relationship);
+	const returnState = useReturnState(ownDid, rkey);
 
 	const deleteMutation = useMutation({
 		mutationFn: () => deleteRelationship(rkey),
@@ -301,7 +304,15 @@ export const Relationship = ({
 	return (
 		<Paper w="100%">
 			<Group gap={0} wrap="nowrap" align="center">
-				<RelationshipPerson did={did} memberRkey={memberRkey} style={readStyle(relationship)} />
+				<RelationshipPerson
+					did={did}
+					memberRkey={memberRkey}
+					style={readStyle(relationship)}
+					ownDid={ownDid}
+					ownMemberRkey={memberRkeyIn(ownDid, (relationship.via as { uri?: unknown } | undefined)?.uri)}
+				/>
+				{returnState === "waiting" && <Badge variant="light" color="yellow" flex="none">Waiting</Badge>}
+				{returnState === "unknown" && <Text c="red" fz="xs">Couldn't check</Text>}
 				<Menu>
 					<Menu.Target>
 						<ActionIcon

@@ -4,6 +4,7 @@ import type {} from "@atcute/microcosm";
 import type { BlueDenizPolyRelationship } from "../../lexicons";
 import { queryClient } from "../../query-client";
 import { readStyle, type RelationshipStyle } from "../relationship-style";
+import { memberRkeyIn, relationshipEnds, type Ends } from "./relationship-ends";
 import { assertResponse } from "./util";
 
 const COLLECTION = "blue.deniz.poly.relationship";
@@ -19,21 +20,13 @@ export interface BacklinkTarget {
 	cursor?: string;
 }
 
-export interface IncomingRelationship {
+export interface IncomingRelationship extends Ends {
 	uri: CanonicalResourceUri;
 	theirDid: AtprotoDid;
 	theirMemberRkey?: string;
 	ownMemberRkey?: string;
 	style: RelationshipStyle;
 }
-
-export const memberUri = (repo: AtprotoDid, rkey: string): CanonicalResourceUri =>
-	`at://${repo}/host.plural.system.member/${rkey}`;
-
-export const memberRkeyIn = (repo: AtprotoDid, uri: unknown) => {
-	const prefix = memberUri(repo, "");
-	return typeof uri === "string" && uri.startsWith(prefix) ? uri.slice(prefix.length) : undefined;
-};
 
 export const findIncomingRelationships = async (ownDid: AtprotoDid, targets: BacklinkTarget[]) => {
 	const found: IncomingRelationship[] = [];
@@ -69,13 +62,14 @@ const readIncoming = async (
 	const record = await queryClient
 		.fetchQuery<BlueDenizPolyRelationship.Main>({ queryKey: ["at", theirDid, COLLECTION, rkey], retry: false })
 		.catch(() => undefined);
-	const pointedAt = record?.subject as { did?: unknown; uri?: unknown } | undefined;
-	if (!record || (pointedAt?.did !== subject && pointedAt?.uri !== subject)) return undefined;
+	const ends = record && await relationshipEnds(theirDid, record);
+	if (!ends || ends.to !== subject) return undefined;
 	return {
+		...ends,
 		uri: `at://${theirDid}/${COLLECTION}/${rkey}`,
 		theirDid,
-		theirMemberRkey: memberRkeyIn(theirDid, (record.via as { uri?: unknown } | undefined)?.uri),
-		ownMemberRkey: memberRkeyIn(ownDid, subject),
+		theirMemberRkey: memberRkeyIn(theirDid, ends.from),
+		ownMemberRkey: memberRkeyIn(ownDid, ends.to),
 		style: readStyle(record),
 	};
 };

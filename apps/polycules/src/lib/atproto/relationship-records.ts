@@ -1,7 +1,6 @@
 import type { AtprotoDid } from "@atcute/lexicons/syntax";
 import type { BlueDenizPolyRelationship } from "../../lexicons";
 import { queryClient } from "../../query-client";
-import { useGraphStore } from "../store";
 import { useATProtoAuthStore } from "./useATProtoStore";
 import { assertResponse } from "./util";
 
@@ -26,7 +25,6 @@ export const saveRelationship = async (rkey: string, record: BlueDenizPolyRelati
 		input: { repo, collection: COLLECTION, rkey, record },
 	}));
 	cacheRecord(repo, rkey, record);
-	await useGraphStore.getState().crawlRelationship(repo, rkey, record);
 };
 
 export const deleteRelationship = async (rkey: string) => {
@@ -35,5 +33,4 @@ export const deleteRelationship = async (rkey: string) => {
 		input: { repo, collection: COLLECTION, rkey },
 	}));
 	cacheRecord(repo, rkey, undefined);
-	useGraphStore.getState().processRelationshipDelete(repo, rkey);
 };

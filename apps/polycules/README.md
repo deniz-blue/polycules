@@ -43,6 +43,7 @@ Setup:
 Development:
 - `pnpm dev` - frontend
     - `http://localhost:5173` (vite)
+- `pnpm test`
 - `pnpm bdev` - backend.
     - `http://localhost:3000` (hono)
 
