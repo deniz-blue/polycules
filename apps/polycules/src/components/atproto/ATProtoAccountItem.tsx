@@ -29,10 +29,12 @@ export const ATProtoAccountItem = ({
 					color="gray"
 					size="compact-md"
 					flex="1"
+					miw={0}
+					h="auto"
 					justify="left"
 					styles={{
 						root: { padding: 4 },
-						label: { overflow: "visible" },
+						label: { overflow: "visible", whiteSpace: "normal", wordBreak: "break-word", textAlign: "start" },
 						section: { marginInlineStart: 4 },
 					}}
 					leftSection={(

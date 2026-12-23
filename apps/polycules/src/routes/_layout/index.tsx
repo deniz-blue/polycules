@@ -26,7 +26,6 @@ const StartPage = () => {
 			withCloseButton={false}
 			closeOnEscape={false}
 			closeOnClickOutside={false}
-			autoFocus={false}
 			size="xl"
 		>
 			<IndexModalContent

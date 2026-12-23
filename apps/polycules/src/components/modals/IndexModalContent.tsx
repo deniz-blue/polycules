@@ -18,7 +18,7 @@ export const IndexModalContent = ({
 	return (
 		<Stack align="center" w="100%" gap="xl">
 			<Title order={2}>
-				Atmosphere Polycule Grapher
+				Polycule Grapher
 			</Title>
 
 			<Stack gap={0} align="center" ta="center">
@@ -42,12 +42,12 @@ export const IndexModalContent = ({
 				</Text>
 
 				<Text inherit>
-					Relationships are stored on the <Anchor
+					A graph lives in its link, or on your <Anchor
 						href="https://atproto.com"
 						target="_blank"
 					>
-						Atmosphere
-					</Anchor> - you own your data.
+						atproto
+					</Anchor> account.
 				</Text>
 			</Stack>
 
@@ -55,16 +55,13 @@ export const IndexModalContent = ({
 				<SimpleGrid
 					w="100%"
 					type="container"
-					cols={{ base: 1, "600px": 2 }}
+					cols={{ base: 1, "600px": 3 }}
 				>
 					<ViewGraphInput onViewGraph={onViewGraph} />
+					<NewGraphSection onNewGraph={onNewGraph} />
 					<EditRelationshipsSection onEditRelationships={onEditRelationships} />
 				</SimpleGrid>
 			</Stack>
-
-			<Button leftSection={<IconPlus size={18} />} onClick={onNewGraph}>
-				New graph
-			</Button>
 
 			<Stack>
 				<Text c="dimmed" fz="xs">
@@ -93,10 +90,10 @@ export const ViewGraphInput = ({ onViewGraph }: { onViewGraph?: (handleOrDid: Ha
 	return (
 		<Stack gap={4}>
 			<TextInput
-				autoFocus
+				data-autofocus
 				label="View someone's graph"
 				description="Enter their handle or DID"
-				placeholder="alice.bsky.social or did:plc:..."
+				placeholder="alice.bsky.social"
 				value={input}
 				onChange={e => setInput(e.currentTarget.value)}
 				onKeyUp={(e) => e.key === "Enter" && onSubmit()}
@@ -117,6 +114,14 @@ export const ViewGraphInput = ({ onViewGraph }: { onViewGraph?: (handleOrDid: Ha
 	);
 };
 
+export const NewGraphSection = ({ onNewGraph }: { onNewGraph?: () => void }) => (
+	<Input.Wrapper label="New graph" description="No account needed" labelElement="div">
+		<Button mt="calc(var(--mantine-spacing-xs) / 2)" onClick={onNewGraph} fullWidth leftSection={<IconPlus size={18} />}>
+			Create
+		</Button>
+	</Input.Wrapper>
+);
+
 export const EditRelationshipsSection = ({ onEditRelationships }: { onEditRelationships?: (did: AtprotoDid) => void }) => {
 	const [input, setInput] = useState("");
 	const [loading, setLoading] = useState(false);
@@ -135,7 +140,7 @@ export const EditRelationshipsSection = ({ onEditRelationships }: { onEditRelati
 				<TextInput
 					label="Edit your relationships"
 					description="Log in via the Atmosphere"
-					placeholder="alice.bsky.social or did:plc:..."
+					placeholder="alice.bsky.social"
 					value={input}
 					onChange={e => setInput(e.currentTarget.value)}
 					onKeyUp={(e) => e.key === "Enter" && onSubmit()}
