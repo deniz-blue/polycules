@@ -1,6 +1,6 @@
 import { Menu } from "@mantine/core";
 import { useCallback, useId, useRef, useState, type ReactNode } from "react";
-import { useGraphTheme } from "./useGraphTheme";
+import { nameOutline, useGraphTheme } from "./useGraphTheme";
 import type { Vec2 } from "@deniz-blue/vec2";
 import { useRendering } from "../../lib/rendering/useRenderingStore";
 import { useRelativeDrag } from "@deniz-blue/react-workspace/gestures";
@@ -135,6 +135,7 @@ export const GraphNode = ({
 				fontSize={theme.primaryTextSize}
 				fill={theme.primaryTextColor}
 				pointerEvents="none"
+				{...nameOutline(theme)}
 			>
 				{primaryName ?? ""}
 			</text>
@@ -146,6 +147,7 @@ export const GraphNode = ({
 					fontSize={theme.secondaryTextSize}
 					fill={theme.secondaryTextColor}
 					pointerEvents="none"
+					{...nameOutline(theme)}
 				>
 					{secondaryName ?? ""}
 				</text>

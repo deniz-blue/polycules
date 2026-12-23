@@ -8,7 +8,7 @@ import { useStableGraph } from "../../lib/useStableGraph";
 import { useGraphUIStore } from "../../lib/useGraphUIStore";
 import { GraphLinks } from "../svg/GraphLinks";
 import { GraphNode } from "../svg/GraphNode";
-import { GraphSystem } from "../svg/GraphNodeGroup";
+import { GraphSystem, GraphSystemName } from "../svg/GraphNodeGroup";
 import { Information } from "./Information";
 import { linkDrag } from "./linkDrag";
 import { NewLink } from "./NewLink";
@@ -29,7 +29,6 @@ export const PolyculeGraph = () => {
 					key={system.id}
 					groupId={nodeKey({ type: "system", id: system.id })}
 					color={system.color ?? undefined}
-					primaryName={system.name || "(No system name)"}
 				/>
 			))}
 
@@ -39,9 +38,17 @@ export const PolyculeGraph = () => {
 					.map(r => ({ from: nodeKey(r.from), to: nodeKey(r.to), style: readStyle(r) }))}
 			/>
 
-			{root.people.map(person => <PolyculePerson key={person.id} person={person} />)}
+			{root.systems.map(system => (
+				<GraphSystemName
+					key={system.id}
+					groupId={nodeKey({ type: "system", id: system.id })}
+					name={system.name || "(No system name)"}
+				/>
+			))}
 
 			<NewLink />
+
+			{root.people.map(person => <PolyculePerson key={person.id} person={person} />)}
 		</g>
 	);
 };

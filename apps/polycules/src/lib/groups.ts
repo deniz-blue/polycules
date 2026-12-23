@@ -16,6 +16,7 @@ type Point = { x?: number; y?: number };
 const PADDING = 36;
 const OUTSIDER_CLEARANCE = 36;
 const OUTSIDER_STRENGTH = 0.3;
+const CIRCLE_GAP = 24;
 
 export const circleAround = (points: Point[]): Circle => {
 	const x = points.reduce((sum, p) => sum + (p.x ?? 0), 0) / points.length;
@@ -36,6 +37,7 @@ export const forceOutsidersOut = <T extends SimulationNodeDatum & { id: string }
 
 	const force = () => {
 		const positions = Object.fromEntries(nodes.map(node => [node.id, node]));
+		separateCircles(groups, positions);
 		for (const group of groups) {
 			if (!group.memberIds.length) continue;
 			const circle = circleOfGroup(group, positions)!;
@@ -47,11 +49,36 @@ export const forceOutsidersOut = <T extends SimulationNodeDatum & { id: string }
 				const distance = Math.hypot(dx, dy) || 1;
 				const overlap = circle.r + OUTSIDER_CLEARANCE - distance;
 				if (overlap <= 0) continue;
-				node.vx = (node.vx ?? 0) + (dx / distance) * overlap * OUTSIDER_STRENGTH;
-				node.vy = (node.vy ?? 0) + (dy / distance) * overlap * OUTSIDER_STRENGTH;
+				push(node, (dx / distance) * overlap * OUTSIDER_STRENGTH, (dy / distance) * overlap * OUTSIDER_STRENGTH);
 			}
 		}
 	};
 	force.initialize = (initialized: T[]) => { nodes = initialized; };
 	return force;
+};
+
+const push = (node: SimulationNodeDatum, x: number, y: number) => {
+	node.vx = (node.vx ?? 0) + x;
+	node.vy = (node.vy ?? 0) + y;
+};
+
+const separateCircles = <T extends SimulationNodeDatum>(groups: Group[], positions: Record<string, T>) => {
+	const systems = groups.flatMap(group => {
+		const circle = circleOfGroup(group, positions);
+		const bodies = [group.id, ...group.memberIds].flatMap(id => positions[id] ?? []);
+		return circle ? [{ circle, bodies }] : [];
+	});
+
+	for (const [index, a] of systems.entries()) {
+		for (const b of systems.slice(index + 1)) {
+			const dx = b.circle.x - a.circle.x;
+			const dy = b.circle.y - a.circle.y;
+			const distance = Math.hypot(dx, dy) || 1;
+			const overlap = a.circle.r + b.circle.r + CIRCLE_GAP - distance;
+			if (overlap <= 0) continue;
+			const shift = (overlap / distance) * OUTSIDER_STRENGTH;
+			for (const body of a.bodies) push(body, -dx * shift, -dy * shift);
+			for (const body of b.bodies) push(body, dx * shift, dy * shift);
+		}
+	}
 };

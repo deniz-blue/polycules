@@ -21,3 +21,10 @@ const DefaultGraphTheme = {
 };
 
 export const useGraphTheme = create<typeof DefaultGraphTheme>()(() => DefaultGraphTheme);
+
+export const nameOutline = ({ backgroundColor }: typeof DefaultGraphTheme) => ({
+	stroke: backgroundColor,
+	strokeWidth: 6,
+	strokeLinejoin: "round" as const,
+	paintOrder: "stroke",
+});

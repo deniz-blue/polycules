@@ -38,7 +38,7 @@ export const placeLabels = (
 	lines: RelationshipLine[],
 	positions: Record<string, Vec2>,
 ) => {
-	const names = Array.from(labels.ownerSVGElement?.querySelectorAll<SVGGElement>("g[data-type=node]") ?? []).flatMap(node => {
+	const names = Array.from(labels.ownerSVGElement?.querySelectorAll<SVGGElement>("g[data-type=node], g[data-type=group-name]") ?? []).flatMap(node => {
 		const position = positions[node.dataset.id!];
 		if (!position) return [];
 		return Array.from(node.querySelectorAll<SVGGraphicsElement>(":scope > text, :scope > g > circle"), part => {

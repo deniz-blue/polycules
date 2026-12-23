@@ -15,3 +15,7 @@ body,
 .mantine-Modal-overlay {
 	user-select: none;
 }
+
+body:has(.mantine-Modal-content) .workspace-info {
+	visibility: hidden;
+}

@@ -1,19 +1,15 @@
 import type { Vec2 } from "@deniz-blue/vec2";
 import { useCallback, useRef } from "react";
 import { useRendering } from "../../lib/rendering/useRenderingStore";
-import { useGraphTheme } from "./useGraphTheme";
-
-export interface GraphNodeGroupProps {
-	groupId: string;
-	color?: string;
-	primaryName?: string;
-};
+import { nameOutline, useGraphTheme } from "./useGraphTheme";
 
 export const GraphSystem = ({
 	groupId,
 	color,
-	primaryName,
-}: GraphNodeGroupProps) => {
+}: {
+	groupId: string;
+	color?: string;
+}) => {
 	const theme = useGraphTheme();
 	const ref = useRef<SVGGElement>(null);
 
@@ -32,15 +28,39 @@ export const GraphSystem = ({
 				fill={color ?? theme.groupDefaultColor}
 				opacity={theme.groupBackgroundOpacity}
 			/>
+		</g>
+	)
+};
 
+export const GraphSystemName = ({
+	groupId,
+	name,
+}: {
+	groupId: string;
+	name: string;
+}) => {
+	const theme = useGraphTheme();
+	const ref = useRef<SVGGElement>(null);
+
+	useRendering(groupId, useCallback(({ x, y }: Vec2) => {
+		ref.current?.setAttribute("transform", `translate(${x}, ${y})`);
+	}, []));
+
+	return (
+		<g
+			ref={ref}
+			data-type="group-name"
+			data-id={groupId}
+			pointerEvents="none"
+		>
 			<text
 				textAnchor="middle"
 				fontSize={theme.secondaryTextSize}
 				fill={theme.secondaryTextColor}
-				pointerEvents="none"
-				opacity={0.4}
+				fillOpacity={0.7}
+				{...nameOutline(theme)}
 			>
-				{primaryName ?? ""}
+				{name}
 			</text>
 		</g>
 	)

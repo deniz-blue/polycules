@@ -14,7 +14,7 @@ export const WorkspaceInfo = () => {
 	useFps(updateFps);
 
 	return (
-		<Stack gap={0} c="dimmed" fz="xs" ff="monospace">
+		<Stack className="workspace-info" gap={0} c="dimmed" fz="xs" ff="monospace">
 			<Text inline span inherit>
 				Workspace: ({Math.round(position.x)}, {Math.round(position.y)}) {(Math.round(scale * 100) / 100)}x
 			</Text>
