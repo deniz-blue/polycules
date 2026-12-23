@@ -3,7 +3,6 @@ import { Affix, Anchor, Code, Container, Text, Title } from "@mantine/core";
 import { createFileRoute, Outlet, type ErrorComponentProps } from "@tanstack/react-router"
 import { useEffect } from "react";
 import { Fragment } from "react/jsx-runtime";
-import { useRenderer } from "../../lib/rendering/useRenderer";
 import { useHotkeys } from "@mantine/hooks";
 import { vec2 } from "@deniz-blue/vec2";
 import { WorkspaceInfo } from "../../components/WorkspaceInfo";
@@ -14,7 +13,6 @@ export const Route = createFileRoute("/_layout")({
 })
 
 function LayoutPage() {
-	useRenderer();
 	useEffect(() => useGlobalTransformStore.getState().center(), []);
 
 	return (

@@ -11,7 +11,7 @@ const DefaultGraphTheme = {
 	secondaryTextColor: "#cccccc",
 	secondaryTextSize: 12,
 
-	groupDefaultColor: "#333333",
+	groupDefaultColor: "#868e96",
 	groupBackgroundOpacity: 0.2,
 
 	linkColor: "#333333",

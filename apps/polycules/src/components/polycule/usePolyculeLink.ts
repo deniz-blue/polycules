@@ -1,0 +1,72 @@
+import { modals } from "@mantine/modals";
+import { useLocation } from "@tanstack/react-router";
+import { useThrottledCallback } from "@mantine/hooks";
+import { useEffect, useRef, useState } from "react";
+import type { LegacyPolyculeManifest } from "../../lib/legacy-schema/legacy-types";
+import { usePolyculeStore } from "../../lib/polycule-store";
+import { useCoordsStore } from "../../lib/rendering/useRenderer";
+import { decodeGraph, encodeGraph } from "../../lib/serde";
+
+export type LinkState =
+	| { status: "loading" }
+	| { status: "ready" }
+	| { status: "failed"; error: unknown };
+
+export const usePolyculeLink = (): LinkState => {
+	const hash = useLocation({ select: location => location.hash });
+	const [state, setState] = useState<LinkState>({ status: "loading" });
+	const shownLink = useRef<string>(undefined);
+	const stopFollowing = useRef<() => void>(undefined);
+
+	const show = (link: string) => {
+		if (window.location.hash.slice(1) !== shownLink.current) return;
+		shownLink.current = link;
+		window.history.replaceState(window.history.state, "", "#" + link);
+	};
+
+	// WebKit throws a SecurityError after 100 history.replaceState calls in 30 seconds
+	const writeThrottled = useThrottledCallback((root: LegacyPolyculeManifest) => {
+		if (stopFollowing.current && usePolyculeStore.getState().root === root) show(encodeGraph(root));
+	}, 400);
+
+	useEffect(() => {
+		const link = window.location.hash.slice(1);
+		if (link === shownLink.current) return;
+		shownLink.current = link;
+		stopFollowing.current?.();
+		stopFollowing.current = undefined;
+		modals.closeAll();
+		setState({ status: "loading" });
+
+		decodeGraph(link).then(root => {
+			if (shownLink.current !== link) return;
+			useCoordsStore.setState({ coords: null });
+			usePolyculeStore.getState().load(root);
+			stopFollowing.current = followEdits(writeThrottled, show);
+			setState({ status: "ready" });
+		}).catch(error => {
+			console.error("Failed to decode data:", error);
+			if (shownLink.current === link) setState({ status: "failed", error });
+		});
+	}, [hash]);
+
+	useEffect(() => () => stopFollowing.current?.(), []);
+
+	return state;
+};
+
+const followEdits = (write: (root: LegacyPolyculeManifest) => void, writeNow: (link: string) => void) => {
+	let edited = false;
+	const unsubscribe = usePolyculeStore.subscribe((state, previous) => {
+		if (state.root === previous.root) return;
+		edited = true;
+		write(state.root);
+	});
+	const flush = () => edited && writeNow(encodeGraph(usePolyculeStore.getState().root));
+	window.addEventListener("blur", flush);
+
+	return () => {
+		unsubscribe();
+		window.removeEventListener("blur", flush);
+	};
+};

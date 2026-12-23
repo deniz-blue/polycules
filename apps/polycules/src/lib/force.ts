@@ -2,7 +2,8 @@
 
 import { type Vec2, vec2, vec2sub, vec2mul, vec2add, vec2average } from "@deniz-blue/vec2";
 import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationLinkDatum, type SimulationNodeDatum } from "d3-force";
-import type { Graph, NodeId } from "./store";
+import type { Graph } from "./store";
+import { circleOfGroup, forceOutsidersOut, type Circle } from "./groups";
 
 type D3Extra = {
 	vx?: number;
@@ -24,7 +25,8 @@ export const getCombinations2 = <T>(array: T[]): [T, T][] => {
 };
 
 export interface ComputeResult {
-	nodes: Record<NodeId, Vec2 & D3Extra>;
+	nodes: Record<string, Vec2 & D3Extra>;
+	circles: Record<string, Circle>;
 	graph: Graph;
 	alpha: number;
 };
@@ -39,19 +41,23 @@ export const compute = (
 	// 3. apply force according to relationships // d3.forceLink
 	// 4. apply group force to group relationships // like #2 but diff
 
-	const changed = !prev || prev.graph.nodes !== root.nodes || prev.graph.edges !== root.edges;
+	const changed = !prev
+		|| prev.graph.nodes !== root.nodes
+		|| prev.graph.edges !== root.edges
+		|| prev.graph.groups !== root.groups;
 	const alpha = changed ? 1 : prev.alpha;
 	if (!changed && alpha < SETTLED_ALPHA) return prev;
 
 	let result: ComputeResult = {
 		nodes: { ...prev?.nodes },
-		graph: { nodes: root.nodes, edges: root.edges },
+		circles: {},
+		graph: { nodes: root.nodes, edges: root.edges, groups: root.groups },
 		alpha,
 	};
 
 
 	// use D3 until we reimplement everything ourselves
-	type Datum = SimulationNodeDatum & { id: NodeId };
+	type Datum = SimulationNodeDatum & { id: string };
 
 	// == Nodes
 
@@ -147,6 +153,11 @@ export const compute = (
 	// 	// relationshipLinks.push({ source: sourceId, target: targetId });
 	// }
 
+	const groups = root.groups ?? [];
+	const hubs = new Set(groups.filter(group => group.memberIds.length).map(group => group.id));
+	const memberLinks: SimulationLinkDatum<Datum>[] = groups.flatMap(group =>
+		group.memberIds.map(memberId => ({ source: memberId, target: group.id })));
+
 	// == Sim
 
 	// const datumId = (d: Datum) => d.person ? "P/" + d.person.id : d.system ? "S/" + d.system.id : "";
@@ -157,10 +168,12 @@ export const compute = (
 		.alpha(alpha)
 		.nodes(nodes)
 		// .force("charge", forceManyBody<Datum>().strength(d => d.system ? 0 : -1).distanceMin(10).distanceMax(200))
-		.force("charge", forceManyBody<Datum>().strength(-1500).distanceMax(1000))
+		.force("charge", forceManyBody<Datum>().strength(d => hubs.has(d.id) ? 0 : -1500).distanceMax(1000))
 		// .force("alters", forceLink<Datum, SimulationLinkDatum<Datum>>(alterLinks).id(datumId).strength(0.02))
 		.force("relationships", forceLink<Datum, SimulationLinkDatum<Datum>>(relationshipLinks).id(datumId).distance(180))
-		.force("collide", forceCollide<Datum>(70).iterations(2))
+		.force("members", forceLink<Datum, SimulationLinkDatum<Datum>>(memberLinks).id(datumId).distance(100).strength(1))
+		.force("outsiders", forceOutsidersOut<Datum>(groups))
+		.force("collide", forceCollide<Datum>(d => hubs.has(d.id) ? 0 : 70).iterations(2))
 		.force("x", forceX<Datum>().strength(0.03))
 		.force("y", forceY<Datum>().strength(0.03));
 
@@ -172,6 +185,11 @@ export const compute = (
 		// if (n.person) result.people[n.person.id] = n as Vec2 & D3Extra;
 		// // if(n.system) result.systems[n.system.id] = vec2(n);
 	});
+
+	result.circles = Object.fromEntries(groups.flatMap(group => {
+		const circle = circleOfGroup(group, result.nodes);
+		return circle ? [[group.id, circle]] : [];
+	}));
 
 	return result;
 

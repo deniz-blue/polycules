@@ -2,16 +2,18 @@ import { ActionIcon, Anchor, Button, Collapse, Image, Input, SimpleGrid, Stack, 
 import { useCallback, useState } from "react";
 import { useATProtoAuthStore } from "../../lib/atproto/useATProtoStore";
 import { ATProtoAccountItem } from "../atproto/ATProtoAccountItem";
-import { IconArrowRight, IconAt } from "@tabler/icons-react";
+import { IconArrowRight, IconAt, IconPlus } from "@tabler/icons-react";
 import type { Did, Handle } from "@atcute/lexicons";
 import { isDid, isHandle, type AtprotoDid } from "@atcute/lexicons/syntax";
 
 export const IndexModalContent = ({
 	onViewGraph,
 	onEditRelationships,
+	onNewGraph,
 }: {
 	onViewGraph?: (handleOrDid: Handle | Did) => void;
 	onEditRelationships?: (did: Did) => void;
+	onNewGraph?: () => void;
 }) => {
 	return (
 		<Stack align="center" w="100%" gap="xl">
@@ -59,6 +61,10 @@ export const IndexModalContent = ({
 					<EditRelationshipsSection onEditRelationships={onEditRelationships} />
 				</SimpleGrid>
 			</Stack>
+
+			<Button leftSection={<IconPlus size={18} />} onClick={onNewGraph}>
+				New graph
+			</Button>
 
 			<Stack>
 				<Text c="dimmed" fz="xs">

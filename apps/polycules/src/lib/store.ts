@@ -6,9 +6,10 @@ import { handleResolver, resolveUriAsCanonical } from "./atproto/atproto-service
 import { isHandle, type AtprotoDid, type CanonicalResourceUri } from "@atcute/lexicons/syntax";
 import { queryClient } from "../query-client";
 import { isAtprotoDid } from "@atcute/identity";
+import type { Group } from "./groups";
 
 export type NodeId = AtprotoDid | CanonicalResourceUri;
-export type Edge = { from: NodeId; to: NodeId; };
+export type Edge<Id extends string = NodeId> = { from: Id; to: Id; };
 
 export const relationshipNodeId = async (rel: BlueDenizPolyRelationship.Main, dids?: string[]): Promise<NodeId | null> => {
 	if (rel.subject.$type === "blue.deniz.poly.relationship#didLink") {
@@ -27,9 +28,10 @@ export const relationshipNodeId = async (rel: BlueDenizPolyRelationship.Main, di
 	} else return null;
 };
 
-export interface Graph {
-	nodes: NodeId[];
-	edges: Edge[];
+export interface Graph<Id extends string = string> {
+	nodes: Id[];
+	edges: Edge<Id>[];
+	groups?: Group[];
 };
 
 interface StoreActions {
@@ -45,7 +47,7 @@ interface StoreActions {
 	addRelationshipRecord: (source: AtprotoDid, record: BlueDenizPolyRelationship.Main) => Promise<void>;
 }
 
-export const useGraphStore = create<Graph & StoreActions>()(
+export const useGraphStore = create<Graph<NodeId> & StoreActions>()(
 	immer((set, get) => ({
 		nodes: [],
 		edges: [],

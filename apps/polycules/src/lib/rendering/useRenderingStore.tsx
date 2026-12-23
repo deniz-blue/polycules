@@ -1,11 +1,13 @@
 import type { Vec2 } from "@deniz-blue/vec2";
+
+type Position = Vec2 & { r?: number };
 import { useEffect } from "react";
 import { create } from "zustand";
 
 type RenderFn<T> = (payload: T) => void;
 export interface RenderingStore {
-	nodes: Map<string, RenderFn<Vec2>[]>;
-	registerNode: (id: string, renderFn: RenderFn<Vec2>) => () => void;
+	nodes: Map<string, RenderFn<Position>[]>;
+	registerNode: (id: string, renderFn: RenderFn<Position>) => () => void;
 
 	fpsListeners?: RenderFn<number>[];
 	registerFpsListener?: (renderFn: RenderFn<number>) => () => void;
@@ -39,7 +41,7 @@ export const useRenderingStore = create<RenderingStore>()((set, get) => ({
 	},
 }));
 
-export const useRendering = (id: string, renderFn: RenderFn<Vec2>) => {
+export const useRendering = (id: string, renderFn: RenderFn<Position>) => {
 	useEffect(() => {
 		return useRenderingStore.getState().registerNode(id, renderFn);
 	}, [renderFn, id]);
@@ -53,7 +55,7 @@ export const useFps = (renderFn: RenderFn<number>) => {
 	}, [renderFn]);
 };
 
-export const dispatchRender = (id: string, payload: Vec2) => {
+export const dispatchRender = (id: string, payload: Position) => {
 	const fns = useRenderingStore.getState().nodes.get(id);
 	if (fns) fns.forEach(fn => fn(payload));
 };

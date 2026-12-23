@@ -1,5 +1,5 @@
 import { Menu } from "@mantine/core";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import { useGraphTheme } from "./useGraphTheme";
 import type { Vec2 } from "@deniz-blue/vec2";
 import { useRendering } from "../../lib/rendering/useRenderingStore";
@@ -13,7 +13,14 @@ export interface GraphNodeProps {
 	avatarUrl?: string;
 	primaryName?: string;
 	secondaryName?: string;
-	dropdown?: React.ReactNode;
+	dropdown?: ReactNode | ((close: () => void) => ReactNode);
+	drag?: NodeDrag;
+}
+
+export interface NodeDrag {
+	start: () => void;
+	move: (delta: Vec2) => void;
+	end: () => void;
 }
 
 export const GraphNode = ({
@@ -23,13 +30,18 @@ export const GraphNode = ({
 	primaryName,
 	secondaryName,
 	dropdown,
+	drag,
 }: GraphNodeProps) => {
 	const ref = useRef<SVGGElement>(null);
 	const [opened, setOpened] = useState(false);
 	const theme = useGraphTheme();
+	const clipId = useId();
+	const dragRef = useRef(drag);
+	dragRef.current = drag;
 
 	useRelativeDrag(ref, {
 		onDrag: (delta) => {
+			if (dragRef.current) return dragRef.current.move(delta);
 			useCoordsStore.setState((state) => {
 				if (!state.coords) return;
 				let node = state.coords.nodes[nodeId as any];
@@ -41,8 +53,14 @@ export const GraphNode = ({
 				state.coords.alpha = Math.max(state.coords.alpha, 0.3);
 			});
 		},
-		onDragStart: () => useGraphUIStore.getState().activateNode(nodeId),
-		onDragEnd: () => useGraphUIStore.getState().deactivateNode(nodeId),
+		onDragStart: () => {
+			useGraphUIStore.getState().activateNode(nodeId);
+			dragRef.current?.start();
+		},
+		onDragEnd: () => {
+			useGraphUIStore.getState().deactivateNode(nodeId);
+			dragRef.current?.end();
+		},
 		onClick: () => setOpened((o) => !o),
 	});
 
@@ -84,7 +102,7 @@ export const GraphNode = ({
 						/>
 					</Menu.Target>
 
-					<clipPath id={`avatarClip-${nodeId}`}>
+					<clipPath id={clipId}>
 						<circle
 							r={theme.nodeSize / 2}
 						/>
@@ -97,7 +115,7 @@ export const GraphNode = ({
 							y={-theme.nodeSize / 2}
 							width={theme.nodeSize}
 							height={theme.nodeSize}
-							clipPath={`url(#avatarClip-${nodeId})`}
+							clipPath={`url(#${clipId})`}
 							preserveAspectRatio="xMidYMid slice"
 							pointerEvents="none"
 						/>
@@ -107,7 +125,7 @@ export const GraphNode = ({
 				<Menu.Dropdown
 					fz="sm"
 				>
-					{dropdown}
+					{typeof dropdown === "function" ? dropdown(() => setOpened(false)) : dropdown}
 				</Menu.Dropdown>
 			</Menu>
 

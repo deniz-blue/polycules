@@ -1,6 +1,7 @@
 import { AtprotoDid, isDid, isHandle, type Did } from "@atcute/lexicons/syntax";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router"
 import { useGraphStore, type NodeId } from "../../../lib/store";
+import { useRenderer } from "../../../lib/rendering/useRenderer";
 import { useEffect } from "react";
 import { handleResolver } from "../../../lib/atproto/atproto-services";
 import { extractDidMethod, isAtprotoDid, isPlcDid, isWebDid } from "@atcute/identity";
@@ -37,6 +38,8 @@ function RouteComponent() {
 
 	const edges = useGraphStore(state => state.edges);
 	const nodes = useGraphStore(state => state.nodes);
+
+	useRenderer(() => useGraphStore.getState());
 
 	useEffect(() => {
 		useGraphStore.getState().crawlDid(subject as AtprotoDid);

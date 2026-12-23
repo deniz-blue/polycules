@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-export type LegacyPerson = z.infer<typeof LegacyPersonSchema>;
-export const LegacyPersonSchema = z.object({
+export type LegacyPerson = z.infer<z.ZodObject<typeof LegacyPersonSchema.shape>>;
+export const LegacyPersonSchema = z.looseObject({
     id: z.string(),
     systemId: z.string().optional(),
 

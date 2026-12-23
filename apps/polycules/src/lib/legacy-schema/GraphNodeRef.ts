@@ -2,8 +2,8 @@ import { z } from "zod";
 import type { LegacyPerson } from "./Person";
 import type { LegacySystem } from "./System";
 
-export type LegacyGraphNodeRef = z.infer<typeof LegacyGraphNodeRefSchema>;
-export const LegacyGraphNodeRefSchema = z.object({
+export type LegacyGraphNodeRef = z.infer<z.ZodObject<typeof LegacyGraphNodeRefSchema.shape>>;
+export const LegacyGraphNodeRefSchema = z.looseObject({
     type: z.enum(["system", "person"]),
     id: z.string(),
 });
