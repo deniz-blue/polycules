@@ -14,7 +14,7 @@ const DefaultGraphTheme = {
 	groupDefaultColor: "#868e96",
 	groupBackgroundOpacity: 0.2,
 
-	linkColor: "#333333",
+	linkColor: "#6d6d6d",
 	linkWidth: 12,
 
 	backgroundColor: "#242424",
