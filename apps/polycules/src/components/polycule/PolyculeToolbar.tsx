@@ -1,6 +1,7 @@
 import { ActionIcon, Affix, Button, Group, SegmentedControl } from "@mantine/core";
 import { useFullscreenDocument, useHotkeys, useMediaQuery } from "@mantine/hooks";
 import { IconArrowBackUp, IconArrowForwardUp, IconCircles, IconMaximize, IconMinimize, IconUser } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 import { useStore } from "zustand";
 import { usePolyculeStore } from "../../lib/polycule-store";
 import { useGraphUIStore } from "../../lib/useGraphUIStore";
@@ -14,7 +15,7 @@ export const PolyculeToolbar = () => {
 
 	return (
 		<Affix position={{ right: 20, bottom: narrow ? 56 : 20 }} maw="calc(100vw - 40px)">
-			<Group gap="xs" justify="flex-end">
+			<Group gap="xs" justify="flex-end" wrap="nowrap">
 				<SegmentedControl
 					data={[
 						{ value: "drag", label: "Drag" },
@@ -24,12 +25,8 @@ export const PolyculeToolbar = () => {
 					onChange={v => useGraphUIStore.getState().setMode(v as "drag" | "link")}
 				/>
 
-				<Button variant="light" size="compact-md" leftSection={<IconUser />} onClick={() => openAppModal("PersonListModal", {})}>
-					People
-				</Button>
-				<Button variant="light" size="compact-md" leftSection={<IconCircles />} onClick={() => openAppModal("SystemListModal", {})}>
-					Systems
-				</Button>
+				<ListButton label="People" icon={<IconUser />} iconOnly={narrow} onClick={() => openAppModal("PersonListModal", {})} />
+				<ListButton label="Systems" icon={<IconCircles />} iconOnly={narrow} onClick={() => openAppModal("SystemListModal", {})} />
 
 				<DotMenu />
 
@@ -43,6 +40,22 @@ export const PolyculeToolbar = () => {
 		</Affix>
 	);
 };
+
+const ListButton = ({
+	label,
+	icon,
+	iconOnly,
+	onClick,
+}: {
+	label: string;
+	icon: ReactNode;
+	iconOnly?: boolean;
+	onClick: () => void;
+}) => iconOnly ? (
+	<ActionIcon aria-label={label} onClick={onClick}>{icon}</ActionIcon>
+) : (
+	<Button size="compact-md" leftSection={icon} onClick={onClick}>{label}</Button>
+);
 
 const UndoRedo = () => {
 	const canUndo = useStore(usePolyculeStore.temporal, state => state.pastStates.length > 0);
