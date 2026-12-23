@@ -1,6 +1,7 @@
 import { vec2, type Vec2 } from "@deniz-blue/vec2";
 import type { RelationshipLine } from "../../lib/relationship-lines";
-import { offsetEnds } from "./GraphLink";
+import { visibleEnds, type Anchor } from "./lineEnds";
+import { useGraphTheme } from "./useGraphTheme";
 
 interface Box {
 	x: number;
@@ -22,6 +23,19 @@ const candidates = (line: RelationshipLine) => {
 	return sides.flatMap(side => alongLine(line).map(t => ({ t, side })));
 };
 
+const GAP = 4;
+
+const aroundNode = (node: Vec2, radius: number, size: Box) => {
+	const beside = radius + size.width / 2 + GAP;
+	const above = radius + size.height / 2 + GAP;
+	return [
+		vec2(node.x, node.y - above),
+		vec2(node.x + beside, node.y),
+		vec2(node.x - beside, node.y),
+		vec2(node.x, node.y - above - size.height - GAP),
+	];
+};
+
 const overlap = (a: Box, b: Box) =>
 	Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x))
 	* Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
@@ -36,8 +50,9 @@ const boxAt = (center: Vec2, size: Box): Box => ({
 export const placeLabels = (
 	labels: SVGGElement,
 	lines: RelationshipLine[],
-	positions: Record<string, Vec2>,
+	positions: Record<string, Anchor>,
 ) => {
+	const { nodeSize } = useGraphTheme.getState();
 	const names = Array.from(labels.ownerSVGElement?.querySelectorAll<SVGGElement>("g[data-type=node], g[data-type=group-name]") ?? []).flatMap(node => {
 		const position = positions[node.dataset.id!];
 		if (!position) return [];
@@ -54,16 +69,18 @@ export const placeLabels = (
 		const to = positions[line.to];
 		if (!label || !from || !to) return;
 
-		const [start, finish] = offsetEnds(from, to, line.offset);
+		const [start, finish] = visibleEnds(from, to, line.offset, nodeSize / 2);
 		const size = label.getBBox();
 		const length = Math.hypot(finish.x - start.x, finish.y - start.y) || 1;
 		const normal = vec2((start.y - finish.y) / length, (finish.x - start.x) / length);
 		const aside = Math.abs(normal.x) * size.width / 2 + Math.abs(normal.y) * size.height / 2 + line.width / 2;
-		const options = candidates(line).map(({ t, side }, rank) => {
-			const center = vec2(
+		const centers = line.from === line.to
+			? aroundNode(from, from.r ?? nodeSize / 2, size)
+			: candidates(line).map(({ t, side }) => vec2(
 				start.x + (finish.x - start.x) * t + normal.x * aside * side,
 				start.y + (finish.y - start.y) * t + normal.y * aside * side,
-			);
+			));
+		const options = centers.map((center, rank) => {
 			const box = boxAt(center, size);
 			const cost = names.reduce((sum, name) => sum + overlap(box, name) * 4, rank)
 				+ placed.reduce((sum, other) => sum + overlap(box, other) * 4, 0);

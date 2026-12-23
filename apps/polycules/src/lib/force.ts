@@ -13,6 +13,8 @@ type D3Extra = {
 };
 
 const SETTLED_ALPHA = 0.001;
+const LINK_DISTANCE = 180;
+const LINE_OUTSIDE_CIRCLES = 150;
 
 export const getCombinations2 = <T>(array: T[]): [T, T][] => {
 	let results: [T, T][] = [];
@@ -158,6 +160,13 @@ export const compute = (
 	const memberLinks: SimulationLinkDatum<Datum>[] = groups.flatMap(group =>
 		group.memberIds.map(memberId => ({ source: memberId, target: group.id })));
 
+	const linkDistance = ({ source, target }: SimulationLinkDatum<Datum>) => {
+		const ends = [source, target].map(end => (end as Datum).id);
+		const radii = ends.reduce((sum, id) => sum + (prev?.circles[id]?.r ?? 0), 0);
+		const within = groups.some(group => ends.includes(group.id) && group.memberIds.some(id => ends.includes(id)));
+		return radii && !within ? Math.max(LINK_DISTANCE, radii + LINE_OUTSIDE_CIRCLES) : LINK_DISTANCE;
+	};
+
 	// == Sim
 
 	// const datumId = (d: Datum) => d.person ? "P/" + d.person.id : d.system ? "S/" + d.system.id : "";
@@ -170,7 +179,7 @@ export const compute = (
 		// .force("charge", forceManyBody<Datum>().strength(d => d.system ? 0 : -1).distanceMin(10).distanceMax(200))
 		.force("charge", forceManyBody<Datum>().strength(d => hubs.has(d.id) ? 0 : -1500).distanceMax(1000))
 		// .force("alters", forceLink<Datum, SimulationLinkDatum<Datum>>(alterLinks).id(datumId).strength(0.02))
-		.force("relationships", forceLink<Datum, SimulationLinkDatum<Datum>>(relationshipLinks).id(datumId).distance(180))
+		.force("relationships", forceLink<Datum, SimulationLinkDatum<Datum>>(relationshipLinks).id(datumId).distance(linkDistance))
 		.force("members", forceLink<Datum, SimulationLinkDatum<Datum>>(memberLinks).id(datumId).distance(100).strength(1))
 		.force("outsiders", forceOutsidersOut<Datum>(groups))
 		.force("collide", forceCollide<Datum>(d => hubs.has(d.id) ? 0 : 70).iterations(2))

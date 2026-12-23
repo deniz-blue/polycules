@@ -7,7 +7,7 @@ export const GraphLinks = ({ links }: { links: RelationshipLink[] }) => {
 
 	return (
 		<>
-			{lines.map(line => (
+			{lines.filter(line => line.from !== line.to).map(line => (
 				<GraphLink
 					key={line.key}
 					from={line.from}

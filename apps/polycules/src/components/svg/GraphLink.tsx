@@ -1,7 +1,8 @@
 import { useCallback, useRef } from "react";
-import { vec2, type Vec2 } from "@deniz-blue/vec2";
+import { vec2 } from "@deniz-blue/vec2";
 import { useRendering } from "../../lib/rendering/useRenderingStore";
 import { lineDashes, type LineStyle } from "../../lib/relationship-style";
+import { lineEnds, type Anchor } from "./lineEnds";
 import { useGraphTheme } from "./useGraphTheme";
 
 export interface GraphLinkProps {
@@ -11,12 +12,6 @@ export interface GraphLinkProps {
 	color?: string;
 	width?: number;
 	offset?: number;
-};
-
-export const offsetEnds = (from: Vec2, to: Vec2, offset: number) => {
-	const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
-	const shift = vec2((from.y - to.y) / length * offset, (to.x - from.x) / length * offset);
-	return [vec2(from.x + shift.x, from.y + shift.y), vec2(to.x + shift.x, to.y + shift.y)] as const;
 };
 
 export const GraphLink = ({
@@ -29,14 +24,16 @@ export const GraphLink = ({
 }: GraphLinkProps) => {
 	const theme = useGraphTheme();
 	const ref = useRef<SVGGElement>(null);
-	const ends = useRef({ from: vec2(), to: vec2() });
-	const offsetRef = useRef(offset);
-	offsetRef.current = offset;
+	const ends = useRef<{ from: Anchor; to: Anchor }>({ from: vec2(), to: vec2() });
 	const strokeWidth = width ?? theme.linkWidth;
+	const shape = useRef({ offset, strokeWidth });
+	shape.current = { offset, strokeWidth };
 
-	const render = useCallback((end: "from" | "to", position: Vec2) => {
+	const render = useCallback((end: "from" | "to", position: Anchor) => {
 		ends.current[end] = position;
-		const [start, finish] = offsetEnds(ends.current.from, ends.current.to, offsetRef.current);
+		const { offset, strokeWidth } = shape.current;
+		const nodeRadius = useGraphTheme.getState().nodeSize / 2;
+		const [start, finish] = lineEnds(ends.current.from, ends.current.to, offset, strokeWidth / 2, nodeRadius);
 		for (const line of ref.current?.children ?? []) {
 			line.setAttribute("x1", start.x.toString());
 			line.setAttribute("y1", start.y.toString());
@@ -45,8 +42,8 @@ export const GraphLink = ({
 		}
 	}, []);
 
-	useRendering(from, useCallback((position: Vec2) => render("from", position), [render]));
-	useRendering(to, useCallback((position: Vec2) => render("to", position), [render]));
+	useRendering(from, useCallback((position: Anchor) => render("from", position), [render]));
+	useRendering(to, useCallback((position: Anchor) => render("to", position), [render]));
 
 	return (
 		<g ref={ref}>
