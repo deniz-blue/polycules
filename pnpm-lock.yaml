@@ -48,6 +48,9 @@ importers:
       '@atcute/lexicons':
         specifier: ^1.3.0
         version: 1.3.0
+      '@atcute/microcosm':
+        specifier: ^1.0.4
+        version: 1.0.4(@atcute/lexicons@1.3.0)
       '@atcute/oauth-browser-client':
         specifier: ^3.0.0
         version: 3.0.0(@atcute/identity@1.1.4)
@@ -239,6 +242,11 @@ packages:
 
   '@atcute/lexicons@1.3.0':
     resolution: {integrity: sha512-Eq5y+9onnCXNVUlNiMf31beSXHKqptB7lUo/68YbhlmxdaR7ooywHmahya9goP5AsmlYEA1z+dRPXIDAa9O7cg==}
+
+  '@atcute/microcosm@1.0.4':
+    resolution: {integrity: sha512-y5igApHMcMGUHkvYYuAxRYDw1opdmvoHVEF2en96cjEyr5QpyvAcUY/pufoR3WCiXsQDtEO8bk9wkCT9u76m4A==}
+    peerDependencies:
+      '@atcute/lexicons': ^1.0.0
 
   '@atcute/mst@1.0.0':
     resolution: {integrity: sha512-pMce2efib+dmKtnGnIvJZitVncJkpr3AmhyfgfYllni8KzsaDGsJmuGavSVpuojAhQe+6jYwHFtpm/beiiH4uw==}
@@ -2183,6 +2191,10 @@ snapshots:
       '@atcute/util-text': 1.3.1
       '@standard-schema/spec': 1.1.0
       esm-env: 1.2.2
+
+  '@atcute/microcosm@1.0.4(@atcute/lexicons@1.3.0)':
+    dependencies:
+      '@atcute/lexicons': 1.3.0
 
   '@atcute/mst@1.0.0':
     dependencies:

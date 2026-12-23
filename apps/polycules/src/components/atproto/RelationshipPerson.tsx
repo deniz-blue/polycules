@@ -3,6 +3,7 @@ import type { ResolvedActor } from "@atcute/identity-resolver";
 import { isBlob } from "@atcute/lexicons/interfaces";
 import type { AtprotoDid } from "@atcute/lexicons/syntax";
 import { Avatar, Button, Group, Stack, Text } from "@mantine/core";
+import { IconArrowRight } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import type { HostPluralSystemMember, HostPluralSystemProfile } from "../../lexicons";
 import type { RelationshipStyle } from "../../lib/relationship-style";
@@ -12,10 +13,12 @@ export const RelationshipPerson = ({
 	did,
 	memberRkey,
 	style = {},
+	towards,
 }: {
 	did: AtprotoDid;
 	memberRkey?: string;
 	style?: RelationshipStyle;
+	towards?: string;
 }) => {
 	const qBlueSkyProfile = useQuery<AppBskyActorProfile.Main>({
 		queryKey: ["at", did, "app.bsky.actor.profile", "self"],
@@ -87,9 +90,15 @@ export const RelationshipPerson = ({
 				<Text span inline c="dimmed" fz="xs">
 					{systemTitle ? `${systemTitle} - ` : ""}{handle}
 				</Text>
-				{(style.line || style.color || style.label) && (
-					<Group gap={6} wrap="nowrap">
-						<LineSample line={style.line} color={style.color} />
+				{(towards || style.line || style.color || style.label) && (
+					<Group gap={6}>
+						{towards && (
+							<Group gap={2} wrap="nowrap">
+								<IconArrowRight size={12} aria-label="to" />
+								<Text span inline fz="xs">{towards}</Text>
+							</Group>
+						)}
+						{(style.line || style.color || style.label) && <LineSample line={style.line} color={style.color} />}
 						<Text span inline fz="xs">
 							{style.label}
 						</Text>

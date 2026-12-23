@@ -9,7 +9,9 @@ type AtRecordQueryKey = ["at", AtprotoDid, keyof Records, RecordKey | "*"];
 type DidDocumentQueryKey = ["didDocument", AtprotoDid];
 type ResolveHandleQueryKey = ["handle", Handle];
 type IdentityQueryKey = ["identity", AtprotoDid | Handle];
+type IncomingRelationshipsQueryKey = ["incomingRelationships", AtprotoDid, string[]];
 type QueryKey = 
+	| IncomingRelationshipsQueryKey
 	| AtRecordQueryKey
 	| DidDocumentQueryKey
 	| ResolveHandleQueryKey

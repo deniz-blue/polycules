@@ -2,13 +2,17 @@ import { ActionIcon, Anchor, Button, Center, Collapse, Divider, Group, Input, Lo
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BlueDenizPolyRelationship, HostPluralSystemMember, HostPluralSystemProfile } from "../../lexicons";
 import { isHandle, type AtprotoDid, type CanonicalResourceUri, type Handle, type RecordKey } from "@atcute/lexicons/syntax";
-import { IconAt, IconCheck, IconDots, IconExternalLink, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconAt, IconCheck, IconDots, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { parseCanonicalResourceUriValid } from "../../lib/atproto/util";
 import { isAtprotoDid } from "@atcute/identity";
-import { ReactNode, useCallback, useState } from "react";
+import { ReactNode, useCallback, useRef, useState } from "react";
 import { deleteRelationship, saveRelationship } from "../../lib/atproto/relationship-records";
 import { readStyle, type RelationshipStyle } from "../../lib/relationship-style";
+import type { IncomingRelationship } from "../../lib/atproto/incoming-relationships";
+import { queryClient } from "../../query-client";
+import { ProfileLinkItems } from "../atproto/ProfileLinkItems";
 import { RelationshipPerson } from "../atproto/RelationshipPerson";
+import { IncomingRelationships } from "./IncomingRelationships";
 import { RelationshipStyleFields } from "../RelationshipStyleFields";
 import * as TID from "@atcute/tid";
 import { ResolvedActor } from "@atcute/identity-resolver";
@@ -22,12 +26,27 @@ export const EditModalContent = ({
 	const relationships = useQuery<Record<string, BlueDenizPolyRelationship.Main>>({
 		queryKey: ["at", did, "blue.deniz.poly.relationship", "*"],
 	});
+	const [prefill, setPrefill] = useState<Prefill>({ version: 0, to: "" });
+	const formRef = useRef<HTMLDivElement>(null);
+
+	const fillForm = (incoming: IncomingRelationship) => {
+		const handle = queryClient.getQueryData<ResolvedActor>(["identity", incoming.theirDid])?.handle;
+		setPrefill(current => ({
+			version: current.version + 1,
+			to: handle && handle !== "handle.invalid" ? handle : incoming.theirDid,
+			fromMemberRkey: incoming.ownMemberRkey,
+			toMemberRkey: incoming.theirMemberRkey,
+		}));
+		formRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+	};
 
 	return (
 		<Stack>
 			<Divider label="Add Relationship" />
 
-			<AddRelationship did={did} />
+			<div ref={formRef}>
+				<AddRelationship key={prefill.version} did={did} prefill={prefill} />
+			</div>
 
 			<Divider label="My Relationships" />
 
@@ -51,21 +70,28 @@ export const EditModalContent = ({
 
 			<Divider label="People who have relationships with this actor" />
 
-			<Text c="dimmed" ta="center">
-				TODO...
-			</Text>
+			<IncomingRelationships did={did} onAdd={fillForm} />
 		</Stack>
 	)
 };
 
+interface Prefill {
+	version: number;
+	to: string;
+	fromMemberRkey?: string;
+	toMemberRkey?: string;
+}
+
 export const AddRelationship = ({
 	did,
+	prefill,
 }: {
 	did: AtprotoDid;
+	prefill: Prefill;
 }) => {
-	const [toInput, setToInput] = useState("");
-	const [fromMemberRkey, setFromMemberRkey] = useState<string | null>(null);
-	const [toMemberRkey, setToMemberRkey] = useState<string | null>(null);
+	const [toInput, setToInput] = useState(prefill.to);
+	const [fromMemberRkey, setFromMemberRkey] = useState<string | null>(prefill.fromMemberRkey ?? null);
+	const [toMemberRkey, setToMemberRkey] = useState<string | null>(prefill.toMemberRkey ?? null);
 	const [style, setStyle] = useState<RelationshipStyle>({});
 
 	const toIdentity = useQuery<ResolvedActor>({
@@ -301,22 +327,7 @@ export const Relationship = ({
 						>
 							Remove
 						</Menu.Item>
-						<Menu.Item
-							component="a"
-							href={`https://bsky.app/profile/${did}`}
-							target="_blank"
-							leftSection={<IconExternalLink size={16} />}
-						>
-							View on bsky.app
-						</Menu.Item>
-						<Menu.Item
-							component="a"
-							href={`https://pds.ls/at://${did}`}
-							target="_blank"
-							leftSection={<IconExternalLink size={16} />}
-						>
-							View on pds.ls
-						</Menu.Item>
+						<ProfileLinkItems did={did} />
 					</Menu.Dropdown>
 				</Menu>
 			</Group>
