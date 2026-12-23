@@ -1,5 +1,6 @@
 import { Breadcrumbs, Text, type BreadcrumbsProps } from "@mantine/core";
 import { useModals } from "@mantine/modals";
+import { shownName } from "../../lib/atproto/accounts";
 import type { LegacyPolyculeManifest } from "../../lib/legacy-schema/legacy-types";
 import { findPerson, findSystem, usePolyculeStore } from "../../lib/polycule-store";
 import type { MODALS } from "../../modals";
@@ -10,7 +11,7 @@ const titleOf = (root: LegacyPolyculeManifest, name: keyof typeof MODALS, props:
 	LinksListModal: "Relationships",
 	SystemMembersListModal: "Members",
 	NodeSelectModal: "Select",
-	PersonModal: findPerson(root, props.id)?.name || "(unnamed)",
+	PersonModal: shownName(findPerson(root, props.id)) || "(unnamed)",
 	SystemModal: findSystem(root, props.id)?.name || "(unnamed)",
 	PersonEditorModal: "Edit",
 	SystemEditorModal: "Edit",

@@ -1,6 +1,7 @@
 import { Menu, Text } from "@mantine/core";
 import { useHotkeys } from "@mantine/hooks";
 import { IconCircles, IconList, IconPencil } from "@tabler/icons-react";
+import { shownName } from "../../lib/atproto/accounts";
 import type { LegacyPerson } from "../../lib/legacy-schema/legacy-types";
 import { usePolyculeStore } from "../../lib/polycule-store";
 import { openAppModal } from "../../modals";
@@ -36,7 +37,7 @@ export const PersonActions = ({
 		["Delete", () => {
 			onClose();
 			openAppConfirmModal(
-				`Delete ${person.name || "<unnamed>"}?`,
+				`Delete ${shownName(person) || "<unnamed>"}?`,
 				() => usePolyculeStore.getState().removePerson(person.id),
 			);
 		}],
@@ -45,7 +46,7 @@ export const PersonActions = ({
 	return (
 		<>
 			<Menu.Label>
-				{person.name || "(No name)"}
+				{shownName(person) || "(No name)"}
 			</Menu.Label>
 			<Menu.Item onClick={actionEdit} leftSection={<IconPencil size={14} />}>
 				<Text span inline inherit td="underline">E</Text>dit

@@ -31,7 +31,7 @@ const StartPage = () => {
 			<IndexModalContent
 				onViewGraph={(subject) => navigate({ to: "./$subject", params: { subject } })}
 				onEditRelationships={(did: Did) => navigate({ to: "./$subject/edit", params: { subject: did } })}
-				onNewGraph={() => navigate({ to: ".", hash: encodeGraph(EMPTY_MANIFEST) })}
+				onNewGraph={() => navigate({ to: ".", hash: encodeGraph(EMPTY_MANIFEST, "v2") })}
 			/>
 		</Modal>
 	);

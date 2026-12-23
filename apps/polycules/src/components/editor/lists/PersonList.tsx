@@ -1,6 +1,7 @@
 import { ActionIcon, Button, CheckIcon, Combobox, Group, Stack, Text, useCombobox } from "@mantine/core";
 import { IconFilter } from "@tabler/icons-react";
 import { useState } from "react";
+import { shownName } from "../../../lib/atproto/accounts";
 import type { LegacyPerson } from "../../../lib/legacy-schema/legacy-types";
 import { usePolyculeStore } from "../../../lib/polycule-store";
 import { openAppModal } from "../../../modals";
@@ -27,7 +28,7 @@ export const PersonListModal = () => {
 			<SearchableList<LegacyPerson>
 				data={people.filter(p => filter === "all" || (filter === "alter") === !!p.systemId)}
 				getItemId={p => p.id}
-				getItemText={p => p.name}
+				getItemText={p => shownName(p)}
 				renderItem={p => <PersonCard person={p} />}
 				onItemSelect={id => openAppModal("PersonModal", { id })}
 				controls={[

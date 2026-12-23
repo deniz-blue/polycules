@@ -8,6 +8,7 @@ import type {
 	LegacyRelationship,
 	LegacySystem,
 } from "./legacy-schema/legacy-types";
+import type { LinkFormat } from "./serde";
 
 export const EMPTY_MANIFEST: LegacyPolyculeManifest = {
 	v: 1,
@@ -66,8 +67,10 @@ const withMembership = (root: LegacyPolyculeManifest, personId: string, systemId
 
 interface PolyculeState {
 	root: LegacyPolyculeManifest;
+	linkFormat: LinkFormat;
 
 	load: (root: LegacyPolyculeManifest) => void;
+	setLinkFormat: (linkFormat: LinkFormat) => void;
 
 	addPerson: (person: Omit<LegacyPerson, "id">) => string;
 	updatePerson: (id: string, patch: Partial<LegacyPerson>) => void;
@@ -89,11 +92,14 @@ export const usePolyculeStore = create<PolyculeState>()(
 	temporal(
 		immer((set) => ({
 			root: EMPTY_MANIFEST,
+			linkFormat: "v2",
 
 			load: (root) => {
 				set({ root });
 				usePolyculeStore.temporal.getState().clear();
 			},
+
+			setLinkFormat: (linkFormat) => set({ linkFormat }),
 
 			addPerson: (person) => {
 				const id = randomId("p_");

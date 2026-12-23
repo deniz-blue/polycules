@@ -8,6 +8,7 @@ export const LegacyPersonSchema = z.looseObject({
     name: z.string().default(""),
     avatarUrl: z.string().nullish(),
     color: z.string().nullish(),
+    did: z.string().optional(),
 
     meta: z.record(z.string(), z.string()).optional(),
 });

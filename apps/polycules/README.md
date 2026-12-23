@@ -18,6 +18,9 @@ Links are future-compatible because they are versioned. Valid link formats are:
 - `https://poly.deniz.blue/#v1:DATA` where `DATA` Deflate compressed json string encoded in URL-safe Base64 format
 - `https://poly.deniz.blue/#v1-fetch:URL` where `URL` is any URL (schema can be omitted) pointing to a json file
   - for example, `URL` can be something like `gist.githubusercontent.com/USERNAME/GIST_ID/raw/FILE.json`
+- `https://poly.deniz.blue/#v2:DATA` is a shorter `v1`. Ids become positions, and the JSON is Deflate compressed with a [preset dictionary](./src/lib/link-v2.ts) and URL-safe Base64 encoded without padding. A person with a `did` shows that account's name and picture.
+
+New graphs use `v2`. A `v1` link stays `v1` until someone picks "Shorten link".
 
 Would it make sense to have a central database? If you are interested in this idea open an issue and we can discuss about it
 

@@ -1,5 +1,6 @@
 import { memo, useMemo } from "react";
 import type { LegacyPerson } from "../../lib/legacy-schema/legacy-types";
+import { shownName, useAccount } from "../../lib/atproto/accounts";
 import { nodeKey, polyculeGraph } from "../../lib/polycule-graph";
 import { findNode, findSystem, usePolyculeStore } from "../../lib/polycule-store";
 import { useRenderer } from "../../lib/rendering/useRenderer";
@@ -56,14 +57,16 @@ export const PolyculeGraph = () => {
 const PolyculePerson = memo(({ person }: { person: LegacyPerson }) => {
 	const system = usePolyculeStore(state => findSystem(state.root, person.systemId));
 	const mode = useGraphUIStore(state => state.mode);
+	const account = useAccount(person);
+	const name = shownName(person, account);
 
 	return (
 		<GraphNode
 			nodeId={nodeKey({ type: "person", id: person.id })}
 			color={person.color ?? undefined}
-			avatarUrl={person.avatarUrl || undefined}
-			primaryName={person.name || "(No name)"}
-			secondaryName={person.systemId ? system?.name || "(No system name)" : undefined}
+			avatarUrl={person.avatarUrl || account?.avatarUrl}
+			primaryName={name || "(No name)"}
+			secondaryName={person.systemId ? system?.name || "(No system name)" : account?.handle !== name ? account?.handle : undefined}
 			drag={mode === "link" ? linkDrag(person.id) : undefined}
 			dropdown={close => <PersonActions person={person} onClose={close} />}
 		/>

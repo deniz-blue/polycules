@@ -1,5 +1,6 @@
 import { Button, Stack } from "@mantine/core";
 import type { ContextModalProps } from "@mantine/modals";
+import { shownName } from "../../../lib/atproto/accounts";
 import { findPerson, usePolyculeStore } from "../../../lib/polycule-store";
 import { openAppModal } from "../../../modals";
 import { PersonCard } from "../../cards/PersonCard";
@@ -42,7 +43,7 @@ export const PersonModal = ({
 						variant="light"
 						color="red"
 						onClick={confirmableCallback(
-							`Are you sure you want to unlink ${person.name || "<unnamed>"} from the system? They will appear as a singlet.`,
+							`Are you sure you want to unlink ${shownName(person) || "<unnamed>"} from the system? They will appear as a singlet.`,
 							() => setSystemOfPerson(id, undefined),
 						)}
 					>
@@ -65,7 +66,7 @@ export const PersonModal = ({
 				variant="light"
 				color="red"
 				onClick={confirmableCallback(
-					`Are you sure you want to delete ${person.name || "<unnamed>"}?`,
+					`Are you sure you want to delete ${shownName(person) || "<unnamed>"}?`,
 					() => {
 						context.closeModal(modalId);
 						removePerson(id);

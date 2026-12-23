@@ -1,5 +1,6 @@
 import { Button, Stack } from "@mantine/core";
 import type { ContextModalProps } from "@mantine/modals";
+import { shownName } from "../../../lib/atproto/accounts";
 import type { LegacyGraphNodeRef, LegacyRelationship } from "../../../lib/legacy-schema/legacy-types";
 import { findNode, nodeRefEquals, otherEnd, relationshipsOfNode, usePolyculeStore } from "../../../lib/polycule-store";
 import { openAppModal } from "../../../modals";
@@ -20,7 +21,7 @@ export const LinksListModal = ({
 			<SearchableList<LegacyRelationship>
 				data={relationships}
 				getItemId={r => r.id}
-				getItemText={r => findNode(root, otherEnd(r, target))?.name ?? ""}
+				getItemText={r => shownName(findNode(root, otherEnd(r, target)))}
 				renderItem={r => <GraphNodeRefCard node={otherEnd(r, target)} />}
 				onItemSelect={id => openAppModal("RelationshipEditorModal", { id })}
 				controls={[

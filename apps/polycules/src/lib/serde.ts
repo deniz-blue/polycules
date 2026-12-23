@@ -1,20 +1,22 @@
 import { deflateSync, inflateSync } from "fflate"; // tiny & fast
+import { fromBase64Url, toBase64Url } from "./base64url";
 import { LegacyPolyculeManifestSchema, type LegacyPolyculeManifest } from "./legacy-schema/legacy-types";
+import { decodeLinkV2, encodeLinkV2 } from "./link-v2";
 
 export const isPolyculeLink = (hash: string) => /^v\d+(-fetch)?:/.test(hash);
 
-export const createShareLink = (graph: LegacyPolyculeManifest) => {
-	return `${window.location.origin}${window.location.pathname}#${encodeGraph(graph)}`;
+export type LinkFormat = "v1" | "v2";
+
+export const linkFormatOf = (link: string): LinkFormat => link.startsWith("v2:") ? "v2" : "v1";
+
+export const createShareLink = (graph: LegacyPolyculeManifest, format: LinkFormat) => {
+	return `${window.location.origin}${window.location.pathname}#${encodeGraph(graph, format)}`;
 };
 
 // Encode
-export const encodeGraph = (graph: LegacyPolyculeManifest): string => {
-	const json = JSON.stringify(graph);
-	const compressed = deflateSync(new TextEncoder().encode(json));
-	const bytes = Array.from(compressed, byte => String.fromCharCode(byte)).join("");
-	return "v1:" + btoa(bytes)
-		.replace(/\+/g, "-")
-		.replace(/\//g, "_"); // URL-safe
+export const encodeGraph = (graph: LegacyPolyculeManifest, format: LinkFormat): string => {
+	if (format === "v2") return "v2:" + encodeLinkV2(graph);
+	return "v1:" + toBase64Url(deflateSync(new TextEncoder().encode(JSON.stringify(graph))));
 };
 
 // Decode
@@ -25,13 +27,11 @@ export const decodeGraph = async (encoded: string): Promise<LegacyPolyculeManife
 
 	switch (version) {
 		case "v1": {
-			const binary = Uint8Array.from(
-				atob(payload.replace(/-/g, "+").replace(/_/g, "/")),
-				c => c.charCodeAt(0),
-			);
-			const json = new TextDecoder().decode(inflateSync(binary));
+			const json = new TextDecoder().decode(inflateSync(fromBase64Url(payload)));
 			return LegacyPolyculeManifestSchema.parse(JSON.parse(json));
 		}
+		case "v2":
+			return decodeLinkV2(payload);
 		case "v1-fetch":
 			return await fetchGraph(payload);
 		default:

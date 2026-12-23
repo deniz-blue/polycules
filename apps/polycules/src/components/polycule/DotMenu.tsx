@@ -2,7 +2,7 @@ import { ActionIcon, Kbd, Menu, Stack, Table } from "@mantine/core";
 import { useClipboard } from "@mantine/hooks";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { IconCopy, IconDotsVertical, IconExternalLink, IconFileImport, IconJson } from "@tabler/icons-react";
+import { IconArrowsMinimize, IconCopy, IconDotsVertical, IconExternalLink, IconFileImport, IconJson } from "@tabler/icons-react";
 import { useEffect, type FC } from "react";
 import { usePolyculeStore } from "../../lib/polycule-store";
 import { createShareLink } from "../../lib/serde";
@@ -34,6 +34,7 @@ const openImport = (title: string, Content: FC<{ modalId: string }>) => {
 
 export const DotMenu = () => {
 	const { copied, copy, error } = useClipboard();
+	const linkFormat = usePolyculeStore(state => state.linkFormat);
 
 	useReportError(error);
 
@@ -49,6 +50,11 @@ export const DotMenu = () => {
 				</ActionIcon>
 			</Menu.Target>
 			<Menu.Dropdown>
+				{linkFormat === "v1" && (
+					<Menu.Item onClick={() => usePolyculeStore.getState().setLinkFormat("v2")} leftSection={<IconArrowsMinimize size={16} />}>
+						Shorten link
+					</Menu.Item>
+				)}
 				<Menu.Sub position="left">
 					<Menu.Sub.Target>
 						<Menu.Sub.Item>
@@ -71,7 +77,7 @@ export const DotMenu = () => {
 						</Menu.Sub.Item>
 					</Menu.Sub.Target>
 					<Menu.Sub.Dropdown>
-						<Menu.Item onClick={() => copy(createShareLink(usePolyculeStore.getState().root))} leftSection={<IconCopy />}>
+						<Menu.Item onClick={() => copy(createShareLink(usePolyculeStore.getState().root, linkFormat))} leftSection={<IconCopy />}>
 							Copy Link
 						</Menu.Item>
 						<Menu.Item onClick={() => copy(JSON.stringify(usePolyculeStore.getState().root))} leftSection={<IconJson />}>

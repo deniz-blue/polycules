@@ -1,8 +1,10 @@
 import { Button, Stack, TextInput } from "@mantine/core";
 import type { ContextModalProps } from "@mantine/modals";
+import { useAccount } from "../../../lib/atproto/accounts";
 import { findPerson, usePolyculeStore } from "../../../lib/polycule-store";
 import { AppModalHeader } from "../../modal/AppModalHeader";
 import { ColorField } from "../common/ColorField";
+import { AccountField } from "./AccountField";
 
 export const PersonEditorModal = ({
 	innerProps: { id },
@@ -11,6 +13,7 @@ export const PersonEditorModal = ({
 }: ContextModalProps<{ id: string }>) => {
 	const person = usePolyculeStore(state => findPerson(state.root, id));
 	const updatePerson = usePolyculeStore(state => state.updatePerson);
+	const account = useAccount(person ?? {});
 
 	if (!person) return undefined;
 
@@ -21,10 +24,12 @@ export const PersonEditorModal = ({
 			<TextInput
 				data-autofocus
 				label="Name"
-				placeholder="Name"
+				placeholder={account?.name ?? account?.handle ?? "Name"}
 				value={person.name}
 				onChange={e => updatePerson(id, { name: e.currentTarget.value })}
 			/>
+
+			<AccountField did={person.did} onChange={did => updatePerson(id, { did })} />
 
 			<ColorField value={person.color ?? undefined} onChange={color => updatePerson(id, { color })} />
 

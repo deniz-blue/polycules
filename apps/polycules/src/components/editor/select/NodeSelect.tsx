@@ -1,5 +1,6 @@
 import { Stack } from "@mantine/core";
 import type { ContextModalProps } from "@mantine/modals";
+import { shownName } from "../../../lib/atproto/accounts";
 import type { LegacyGraphNodeRef } from "../../../lib/legacy-schema/legacy-types";
 import { findNode, usePolyculeStore } from "../../../lib/polycule-store";
 import { nodeKey } from "../../../lib/polycule-graph";
@@ -30,7 +31,7 @@ export const NodeSelectModal = ({
 			<SearchableList<LegacyGraphNodeRef>
 				data={nodes}
 				getItemId={nodeKey}
-				getItemText={node => findNode(root, node)?.name ?? ""}
+				getItemText={node => shownName(findNode(root, node))}
 				renderItem={node => <GraphNodeRefCard node={node} />}
 				onItemSelect={key => {
 					const selected = nodes.find(node => nodeKey(node) === key);

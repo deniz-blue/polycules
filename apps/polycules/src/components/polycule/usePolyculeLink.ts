@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { LegacyPolyculeManifest } from "../../lib/legacy-schema/legacy-types";
 import { usePolyculeStore } from "../../lib/polycule-store";
 import { useCoordsStore } from "../../lib/rendering/useRenderer";
-import { decodeGraph, encodeGraph } from "../../lib/serde";
+import { decodeGraph, encodeGraph, linkFormatOf } from "../../lib/serde";
 
 export type LinkState =
 	| { status: "loading" }
@@ -26,7 +26,7 @@ export const usePolyculeLink = (): LinkState => {
 
 	// WebKit throws a SecurityError after 100 history.replaceState calls in 30 seconds
 	const writeThrottled = useThrottledCallback((root: LegacyPolyculeManifest) => {
-		if (stopFollowing.current && usePolyculeStore.getState().root === root) show(encodeGraph(root));
+		if (stopFollowing.current && usePolyculeStore.getState().root === root) show(currentLink());
 	}, 400);
 
 	useEffect(() => {
@@ -42,6 +42,7 @@ export const usePolyculeLink = (): LinkState => {
 			if (shownLink.current !== link) return;
 			useCoordsStore.setState({ coords: null });
 			usePolyculeStore.getState().load(root);
+			usePolyculeStore.getState().setLinkFormat(linkFormatOf(link));
 			stopFollowing.current = followEdits(writeThrottled, show);
 			setState({ status: "ready" });
 		}).catch(error => {
@@ -55,14 +56,19 @@ export const usePolyculeLink = (): LinkState => {
 	return state;
 };
 
+const currentLink = () => {
+	const { root, linkFormat } = usePolyculeStore.getState();
+	return encodeGraph(root, linkFormat);
+};
+
 const followEdits = (write: (root: LegacyPolyculeManifest) => void, writeNow: (link: string) => void) => {
 	let edited = false;
 	const unsubscribe = usePolyculeStore.subscribe((state, previous) => {
-		if (state.root === previous.root) return;
+		if (state.root === previous.root && state.linkFormat === previous.linkFormat) return;
 		edited = true;
 		write(state.root);
 	});
-	const flush = () => edited && writeNow(encodeGraph(usePolyculeStore.getState().root));
+	const flush = () => edited && writeNow(currentLink());
 	window.addEventListener("blur", flush);
 
 	return () => {
